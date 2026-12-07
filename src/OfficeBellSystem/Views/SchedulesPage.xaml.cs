@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using OfficeBellSystem.Models;
+using OfficeBellSystem.Services;
+
+namespace OfficeBellSystem.Views;
+
+public partial class SchedulesPage : UserControl, IPage
+{
+    private sealed class FilterItem
+    {
+        public string Label { get; init; } = "";
+        public int? GroupId { get; init; }
+        public bool NoGroup { get; init; }
+        public bool All { get; init; }
+        public override string ToString() => Label;
+    }
+
+    private List<Schedule> _all = new();
+    private bool _loading;
+
+    public SchedulesPage()
+    {
+        InitializeComponent();
+    }
+
+    public void OnShown() => Reload();
+
+    private Schedule? Selected => Grid.SelectedItem as Schedule;
+
+    private void Reload()
+    {
+        _loading = true;
+        try
+        {
+            var prev = GroupFilter.SelectedItem as FilterItem;
+            var items = new List<FilterItem> { new() { Label = "Semua grup", All = true } };
+            items.AddRange(AppServices.Db.GetGroups().Select(g => new FilterItem { Label = g.Name, GroupId = g.Id }));
+            items.Add(new FilterItem { Label = "Tanpa grup", NoGroup = true });
+            GroupFilter.ItemsSource = items;
+            GroupFilter.SelectedItem = items.FirstOrDefault(i =>
+                prev != null && i.All == prev.All && i.NoGroup == prev.NoGroup && i.GroupId == prev.GroupId) ?? items[0];
+
+            _all = AppServices.Db.GetSchedules();
+        }
+        finally { _loading = false; }
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        var f = GroupFilter.SelectedItem as FilterItem;
+        IEnumerable<Schedule> q = _all;
+        if (f != null && !f.All)
+            q = f.NoGroup ? q.Where(s => !s.GroupId.HasValue) : q.Where(s => s.GroupId == f.GroupId);
+        var list = q.ToList();
+        Grid.ItemsSource = list;
+        CountText.Text = list.Count + " jadwal · " + list.Count(s => s.Enabled) + " aktif";
+    }
+
+    private void Filter_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading) ApplyFilter();
+    }
+
+    private void AfterChange()
+    {
+        AppServices.Engine.Reload();
+        Reload();
+    }
+
+    private void Add_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new ScheduleEditWindow(null) { Owner = Window.GetWindow(this) };
+        if (dlg.ShowDialog() == true) AfterChange();
+    }
+
+    private void Edit_Click(object sender, RoutedEventArgs e) => EditSelected();
+
+    private void Grid_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject d && FindAncestor<CheckBox>(d) != null) return;
+        if (FindAncestor<DataGridRow>(e.OriginalSource as DependencyObject) != null) EditSelected();
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? d) where T : DependencyObject
+    {
+        while (d != null)
+        {
+            if (d is T t) return t;
+            d = System.Windows.Media.VisualTreeHelper.GetParent(d);
+        }
+        return null;
+    }
+
+    private void EditSelected()
+    {
+        var s = Selected;
+        if (s == null) { Info("Pilih jadwal yang ingin diubah."); return; }
+        var dlg = new ScheduleEditWindow(s.Clone()) { Owner = Window.GetWindow(this) };
+        if (dlg.ShowDialog() == true) AfterChange();
+    }
+
+    private void Duplicate_Click(object sender, RoutedEventArgs e)
+    {
+        var s = Selected;
+        if (s == null) { Info("Pilih jadwal yang ingin diduplikat."); return; }
+        var copy = s.Clone();
+        copy.Id = 0;
+        copy.Name = s.Name + " (salinan)";
+        AppServices.Db.SaveSchedule(copy);
+        AfterChange();
+    }
+
+    private void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        var s = Selected;
+        if (s == null) { Info("Pilih jadwal yang ingin dihapus."); return; }
+        var r = MessageBox.Show("Hapus jadwal \"" + s.Name + "\" (" + s.TimeText + ")?", "Hapus Jadwal",
+            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+        if (r != MessageBoxResult.Yes) return;
+        AppServices.Db.DeleteSchedule(s.Id);
+        AfterChange();
+    }
+
+    private void Enabled_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox cb && cb.DataContext is Schedule s)
+        {
+            s.Enabled = cb.IsChecked == true;
+            AppServices.Db.SetScheduleEnabled(s.Id, s.Enabled);
+            AppServices.Engine.Reload();
+            CountText.Text = _all.Count + " jadwal · " + _all.Count(x => x.Enabled) + " aktif";
+        }
+    }
+
+    private void Test_Click(object sender, RoutedEventArgs e)
+    {
+        var s = Selected;
+        if (s == null) { Info("Pilih jadwal yang ingin dicoba suaranya."); return; }
+        var sounds = AppServices.Db.GetSounds().ToDictionary(x => x.Id);
+        var first = s.SoundIds.Select(id => sounds.TryGetValue(id, out var snd) ? snd : null).FirstOrDefault(x => x != null);
+        if (first == null) { Info("Jadwal ini belum memiliki suara."); return; }
+
+        AppServices.Player.PreviewFailed -= OnPreviewFailed;
+        AppServices.Player.PreviewFailed += OnPreviewFailed;
+        AppServices.Player.Preview(first.DisplayPath, s.Volume, 0);
+    }
+
+    private void StopTest_Click(object sender, RoutedEventArgs e) => AppServices.Player.StopPreview();
+
+    private void OnPreviewFailed(string message)
+    {
+        Dispatcher.BeginInvoke(new Action(() =>
+            MessageBox.Show("Gagal memutar audio:\n" + message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Warning)));
+    }
+
+    private static void Info(string text) =>
+        MessageBox.Show(text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+}
