@@ -1,0 +1,44 @@
+name: Build BELLin
+
+# Membangun installer .exe dan versi portable di server Windows milik GitHub.
+# Jalankan manual: tab Actions > "Build BELLin" > Run workflow. Hasilnya ada di bagian Artifacts.
+# Untuk rilis: buat tag, contoh `git tag v1.0.0 && git push --tags`; file akan terlampir di halaman Releases.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Pasang Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build (publish, portable, installer)
+        shell: cmd
+        run: build.bat
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BELLin
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Lampirkan ke Release (hanya untuk tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
