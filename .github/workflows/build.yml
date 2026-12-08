@@ -1,8 +1,9 @@
 name: Build BELLin
 
-# Membangun installer .exe dan versi portable di server Windows milik GitHub.
-# Jalankan manual: tab Actions > "Build BELLin" > Run workflow. Hasilnya ada di bagian Artifacts.
-# Untuk rilis: buat tag, contoh `git tag v1.0.0 && git push --tags`; file akan terlampir di halaman Releases.
+# Membangun installer .exe dan versi portable di server Windows milik GitHub,
+# lalu otomatis menerbitkannya di halaman Releases.
+# Jalankan manual: tab Actions > "Build BELLin" > Run workflow.
+# Untuk nomor versi sendiri: buat tag, contoh `v1.0.0`, maka rilis memakai nama tag itu.
 
 on:
   workflow_dispatch:
@@ -37,8 +38,24 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-      - name: Lampirkan ke Release (hanya untuk tag)
+      # Rilis dari tag (mis. v1.0.0): memakai nama tag itu.
+      - name: Rilis (dari tag)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: BELLin ${{ github.ref_name }}
+          files: dist/*
+
+      # Rilis dari Run workflow / push biasa: nomor otomatis v1.0.<nomor run>.
+      - name: Rilis (otomatis)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: BELLin v1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          body: |
+            Installer Windows (`BELLin-Setup-1.0.0.exe`) dan versi portable (`BELLin-Portable.zip`).
+            Panduan: docs/PANDUAN.md
           files: dist/*
