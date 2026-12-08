@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using OfficeBellSystem.Services;
 
@@ -17,6 +18,13 @@ public partial class SettingsPage : UserControl, IPage
     public SettingsPage()
     {
         InitializeComponent();
+        ThemeService.Changed += UpdateLogo;
+        UpdateLogo();
+    }
+
+    private void UpdateLogo()
+    {
+        try { AboutLogo.Source = new BitmapImage(ThemeService.WordmarkUri); } catch { }
     }
 
     public void OnShown()

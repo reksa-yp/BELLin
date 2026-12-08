@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using OfficeBellSystem.Models;
 using OfficeBellSystem.Services;
@@ -34,6 +35,9 @@ public partial class MainWindow : Window
 
         Navigate("NavDashboard");
 
+        ThemeService.Changed += UpdateBrand;
+        UpdateBrand();
+
         AppServices.Engine.StateChanged += _ => Dispatcher.BeginInvoke(new Action(UpdateSidebarStatus));
         AppServices.Engine.PlanChanged += () => Dispatcher.BeginInvoke(new Action(UpdateSidebarStatus));
         AppServices.DataRestored += () => Dispatcher.BeginInvoke(new Action(RefreshCurrentPage));
@@ -47,6 +51,11 @@ public partial class MainWindow : Window
             else _sideTimer.Stop();
         };
         UpdateSidebarStatus();
+    }
+
+    private void UpdateBrand()
+    {
+        try { BrandWordmark.Source = new BitmapImage(ThemeService.WordmarkUri); } catch { }
     }
 
     private string _currentKey = "NavDashboard";

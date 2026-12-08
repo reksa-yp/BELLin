@@ -59,7 +59,28 @@ public partial class SchedulesPage : UserControl, IPage
             q = f.NoGroup ? q.Where(s => !s.GroupId.HasValue) : q.Where(s => s.GroupId == f.GroupId);
         var list = q.ToList();
         Grid.ItemsSource = list;
-        CountText.Text = list.Count + " jadwal · " + list.Count(s => s.Enabled) + " aktif";
+        UpdateCount();
+    }
+
+    private void UpdateCount()
+    {
+        var shown = Grid.Items.Count;
+        var picked = Grid.SelectedItems.Count;
+        CountText.Text = shown + " jadwal · " + _all.Count(x => x.Enabled) + " aktif (semua grup)" + (picked > 0 ? " · " + picked + " dipilih" : "");
+        DeleteButton.Content = picked > 1 ? "Hapus Terpilih (" + picked + ")" : "Hapus Terpilih";
+    }
+
+    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateCount();
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        Grid.Focus();
+        Grid.SelectAll();
+    }
+
+    private void Grid_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && Grid.SelectedItems.Count > 0) { Delete_Click(sender, e); e.Handled = true; }
     }
 
     private void Filter_Changed(object sender, SelectionChangedEventArgs e)
@@ -99,6 +120,7 @@ public partial class SchedulesPage : UserControl, IPage
 
     private void EditSelected()
     {
+        if (Grid.SelectedItems.Count > 1) { Info("Pilih satu jadwal saja untuk diubah."); return; }
         var s = Selected;
         if (s == null) { Info("Pilih jadwal yang ingin diubah."); return; }
         var dlg = new ScheduleEditWindow(s.Clone()) { Owner = Window.GetWindow(this) };
@@ -107,23 +129,37 @@ public partial class SchedulesPage : UserControl, IPage
 
     private void Duplicate_Click(object sender, RoutedEventArgs e)
     {
-        var s = Selected;
-        if (s == null) { Info("Pilih jadwal yang ingin diduplikat."); return; }
-        var copy = s.Clone();
-        copy.Id = 0;
-        copy.Name = s.Name + " (salinan)";
-        AppServices.Db.SaveSchedule(copy);
+        var picked = Grid.SelectedItems.Cast<Schedule>().ToList();
+        if (picked.Count == 0) { Info("Pilih jadwal yang ingin diduplikat."); return; }
+        foreach (var s in picked)
+        {
+            var copy = s.Clone();
+            copy.Id = 0;
+            copy.Name = s.Name + " (salinan)";
+            AppServices.Db.SaveSchedule(copy);
+        }
         AfterChange();
     }
 
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
-        var s = Selected;
-        if (s == null) { Info("Pilih jadwal yang ingin dihapus."); return; }
-        var r = MessageBox.Show("Hapus jadwal \"" + s.Name + "\" (" + s.TimeText + ")?", "Hapus Jadwal",
-            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+        var picked = Grid.SelectedItems.Cast<Schedule>().ToList();
+        if (picked.Count == 0) { Info("Pilih jadwal yang ingin dihapus. Tahan Ctrl atau Shift untuk memilih beberapa, atau klik Pilih Semua."); return; }
+
+        string msg;
+        if (picked.Count == 1)
+            msg = "Hapus jadwal \"" + picked[0].Name + "\" (" + picked[0].TimeText + ")?";
+        else
+        {
+            var preview = string.Join("\n", picked.Take(8).Select(x => "• " + x.TimeText + "  " + x.Name));
+            if (picked.Count > 8) preview += "\n… dan " + (picked.Count - 8) + " lainnya";
+            msg = "Hapus " + picked.Count + " jadwal terpilih?\n\n" + preview + "\n\nTindakan ini tidak dapat dibatalkan.";
+        }
+        var r = MessageBox.Show(msg, "Hapus Jadwal", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
         if (r != MessageBoxResult.Yes) return;
-        AppServices.Db.DeleteSchedule(s.Id);
+
+        AppServices.Db.DeleteSchedules(picked.Select(x => x.Id));
+        AppServices.Engine.NotifySystemEvent(picked.Count + " jadwal dihapus oleh pengguna.");
         AfterChange();
     }
 
@@ -134,7 +170,7 @@ public partial class SchedulesPage : UserControl, IPage
             s.Enabled = cb.IsChecked == true;
             AppServices.Db.SetScheduleEnabled(s.Id, s.Enabled);
             AppServices.Engine.Reload();
-            CountText.Text = _all.Count + " jadwal · " + _all.Count(x => x.Enabled) + " aktif";
+            UpdateCount();
         }
     }
 

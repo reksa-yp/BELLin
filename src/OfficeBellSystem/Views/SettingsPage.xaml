@@ -76,6 +76,7 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="Tentang" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                    <Image x:Name="AboutLogo" Height="40" HorizontalAlignment="Left" Margin="0,0,0,12" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock x:Name="AboutText" Style="{StaticResource Subtle}"/>
                 </StackPanel>
             </Border>

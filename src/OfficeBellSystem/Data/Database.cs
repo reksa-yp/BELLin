@@ -377,6 +377,24 @@ CREATE INDEX IF NOT EXISTS IX_Logs_Key ON Logs(OccurrenceKey);";
         Exec("DELETE FROM Schedules WHERE Id=@id", ("@id", id));
     }
 
+    /// <summary>Menghapus banyak jadwal sekaligus dalam satu transaksi (semua berhasil atau tidak sama sekali).</summary>
+    public void DeleteSchedules(IEnumerable<int> ids)
+    {
+        lock (_gate)
+        {
+            using var c = Open();
+            using var tx = c.BeginTransaction();
+            foreach (var id in ids)
+            {
+                using (var a = Cmd(c, tx, "DELETE FROM ScheduleSounds WHERE ScheduleId=@id", new (string, object?)[] { ("@id", id) }))
+                    a.ExecuteNonQuery();
+                using var b = Cmd(c, tx, "DELETE FROM Schedules WHERE Id=@id", new (string, object?)[] { ("@id", id) });
+                b.ExecuteNonQuery();
+            }
+            tx.Commit();
+        }
+    }
+
     // ------------------------------------------------------------------ holidays
     public List<Holiday> GetHolidays()
     {

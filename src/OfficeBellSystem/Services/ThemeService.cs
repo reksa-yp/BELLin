@@ -7,6 +7,10 @@ namespace OfficeBellSystem.Services;
 public static class ThemeService
 {
     public static string Current { get; private set; } = "Dark";
+    public static event Action? Changed;
+
+    /// <summary>Alamat gambar tulisan BELLin yang terbaca pada tema aktif.</summary>
+    public static Uri WordmarkUri => new("pack://application:,,,/Assets/" + (Current == "Dark" ? "wordmark_light.png" : "wordmark.png"));
 
     public static void Apply(string theme)
     {
@@ -31,5 +35,6 @@ public static class ThemeService
             dicts.Insert(0, fresh);
         }
         Current = theme;
+        Changed?.Invoke();
     }
 }
