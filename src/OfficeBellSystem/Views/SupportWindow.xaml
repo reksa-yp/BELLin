@@ -1,0 +1,32 @@
+<Window x:Class="OfficeBellSystem.Views.SupportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Support Developer" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14">
+    <StackPanel Margin="32,26,32,22">
+        <Image Source="/Assets/logo.png" Width="64" Height="64" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <TextBlock Text="Aplikasi ini gratis" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+        <TextBlock Text="SUPPORT DEVELOPER" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,4,0,0"
+                   Foreground="{DynamicResource AccentBrush}"/>
+        <TextBlock TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,0" Foreground="{DynamicResource SubtleTextBrush}"
+                   Text="BELLin bisa dipakai tanpa biaya. Jika aplikasi ini membantu operasional kantor atau pabrik Anda, dukung pengembangannya lewat Saweria dengan memindai QR di bawah."/>
+
+        <Border Background="White" CornerRadius="12" Padding="10" Width="230" Height="230" HorizontalAlignment="Center" Margin="0,18,0,0">
+            <Image Source="/Assets/saweria-qr.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Border>
+
+        <TextBlock HorizontalAlignment="Center" Margin="0,10,0,0">
+            <Hyperlink Click="Saweria_Click" Foreground="{DynamicResource AccentBrush}">saweria.co/reksayp</Hyperlink>
+        </TextBlock>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+            <Button Content="Buka Saweria" Style="{StaticResource AccentButton}" Width="140" Margin="0,0,10,0" Click="Saweria_Click"/>
+            <Button Content="Tutup" Width="110" IsDefault="True" IsCancel="True" Click="Close_Click"/>
+        </StackPanel>
+
+        <TextBlock Text="Powered by ASKER" FontSize="11" HorizontalAlignment="Center" Margin="0,18,0,0"
+                   Foreground="{DynamicResource SubtleTextBrush}"/>
+    </StackPanel>
+</Window>

@@ -45,10 +45,45 @@ public partial class SettingsPage : UserControl, IPage
         var saved = db.GetSetting("AudioDevice", "");
         DeviceBox.SelectedItem = devices.FirstOrDefault(d => d == saved) ?? DefaultDevice;
 
-        AboutText.Text = "BELLin 1.0 · Bel otomatis untuk kantor dan pabrik\n" +
+        AutoUpdateBox.IsChecked = db.GetSettingBool("AutoCheckUpdate", true);
+        AboutText.Text = "BELLin " + AppInfo.VersionText + " · Bel otomatis untuk kantor dan pabrik\n" +
                          "Mode: " + (AppPaths.IsPortable ? "Portable" : "Terpasang") + "\n" +
                          "Folder data: " + AppPaths.DataDir;
         _loading = false;
+    }
+
+    private void Email_Click(object sender, RoutedEventArgs e) => AppInfo.OpenUrl("mailto:" + AppInfo.Email);
+
+    private void Saweria_Click(object sender, RoutedEventArgs e) => AppInfo.OpenUrl(AppInfo.SaweriaUrl);
+
+    private void AutoUpdate_Click(object sender, RoutedEventArgs e) =>
+        AppServices.Db.SetSettingBool("AutoCheckUpdate", AutoUpdateBox.IsChecked == true);
+
+    private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        CheckUpdateButton.IsEnabled = false;
+        UpdateStatus.Text = "Memeriksa…";
+        try
+        {
+            var info = await UpdateService.CheckAsync();
+            if (info == null)
+            {
+                UpdateStatus.Text = "Sudah versi terbaru (" + AppInfo.VersionText + ").";
+            }
+            else
+            {
+                UpdateStatus.Text = "Versi " + info.Version.ToString(3) + " tersedia.";
+                ((App)Application.Current).ShowUpdateDialog(info);
+            }
+        }
+        catch (Exception ex)
+        {
+            UpdateStatus.Text = "Tidak dapat memeriksa update (" + ex.Message + ")";
+        }
+        finally
+        {
+            CheckUpdateButton.IsEnabled = true;
+        }
     }
 
     private void Theme_Changed(object sender, SelectionChangedEventArgs e)

@@ -2,7 +2,9 @@
 ; Dibangun oleh build.bat (atau workflow GitHub Actions) setelah "dotnet publish" ke publish\installed.
 
 #define AppName "BELLin"
-#define AppVersion "1.0.0"
+#ifndef AppVersion
+  #define AppVersion "1.0.0"
+#endif
 #define AppExe "BELLin.exe"
 
 [Setup]

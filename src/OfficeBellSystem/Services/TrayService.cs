@@ -13,6 +13,9 @@ public sealed class TrayService : IDisposable
     private readonly WinForms.ToolStripMenuItem _play, _pause, _resume, _stop;
     private bool _balloonShown;
 
+    /// <summary>Dipicu saat pengguna mengklik balloon notifikasi (mis. pemberitahuan update).</summary>
+    public event Action? BalloonClicked;
+
     public TrayService(Action openDashboard, Action exitApp)
     {
         _icon = new WinForms.NotifyIcon
@@ -52,6 +55,7 @@ public sealed class TrayService : IDisposable
             if (e.Button == WinForms.MouseButtons.Left) openDashboard();
         };
         _icon.DoubleClick += (_, _) => openDashboard();
+        _icon.BalloonTipClicked += (_, _) => BalloonClicked?.Invoke();
     }
 
     private static Drawing.Icon LoadIcon()
@@ -96,6 +100,11 @@ public sealed class TrayService : IDisposable
                 "Aplikasi tetap berjalan di System Tray. Bel otomatis tetap aktif.", WinForms.ToolTipIcon.Info);
         }
         catch { }
+    }
+
+    public void ShowBalloon(string title, string text)
+    {
+        try { _icon.ShowBalloonTip(10000, title, text, WinForms.ToolTipIcon.Info); } catch { }
     }
 
     public void Dispose()

@@ -78,6 +78,34 @@
                     <TextBlock Text="Tentang" Style="{StaticResource H2}" Margin="0,0,0,8"/>
                     <Image x:Name="AboutLogo" Height="40" HorizontalAlignment="Left" Margin="0,0,0,12" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock x:Name="AboutText" Style="{StaticResource Subtle}"/>
+
+                    <TextBlock Text="Copyright © ASKER. Semua hak dilindungi." Margin="0,12,0,0"/>
+                    <TextBlock Margin="0,6,0,0">
+                        <Run Text="Kontak: " Foreground="{DynamicResource SubtleTextBrush}"/>
+                        <Hyperlink Click="Email_Click" Foreground="{DynamicResource AccentBrush}">admin@hdt-bersama.web.id</Hyperlink>
+                    </TextBlock>
+
+                    <Border Background="{DynamicResource Surface2Brush}" CornerRadius="10" Padding="14" Margin="0,14,0,0" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Background="White" CornerRadius="8" Padding="6" Width="124" Height="124">
+                                <Image Source="/Assets/saweria-qr.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border>
+                            <StackPanel Margin="16,0,0,0" VerticalAlignment="Center" MaxWidth="300">
+                                <TextBlock Text="Aplikasi ini gratis" FontWeight="SemiBold" FontSize="15"/>
+                                <TextBlock Text="Support developer lewat Saweria: pindai QR atau buka tautan." TextWrapping="Wrap"
+                                           Style="{StaticResource Subtle}" Margin="0,4,0,8"/>
+                                <TextBlock>
+                                    <Hyperlink Click="Saweria_Click" Foreground="{DynamicResource AccentBrush}">saweria.co/reksayp</Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button x:Name="CheckUpdateButton" Content="Periksa Update" Padding="14,6" Click="CheckUpdate_Click"/>
+                        <TextBlock x:Name="UpdateStatus" Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <CheckBox x:Name="AutoUpdateBox" Content="Periksa update otomatis" Margin="0,10,0,0" Click="AutoUpdate_Click"/>
                 </StackPanel>
             </Border>
         </StackPanel>

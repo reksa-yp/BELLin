@@ -91,7 +91,99 @@ public partial class App : Application
         if (startHidden)
             _tray.ShowRunningBalloon();
         else
+        {
             main.Show();
+            // Popup "Aplikasi ini gratis" hanya saat dibuka manual, bukan saat autostart ke tray.
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try { new SupportWindow { Owner = main }.ShowDialog(); } catch (Exception ex) { AppPaths.WriteCrashLog("Support: " + ex); }
+            }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
+
+        _tray.BalloonClicked += OnTrayBalloonClicked;
+        StartUpdateChecks();
+    }
+
+    // ---------------- Update otomatis ----------------
+    private System.Windows.Threading.DispatcherTimer? _updateTimer;
+    private UpdateInfo? _pendingUpdate;
+    private bool _updateDialogOpen;
+
+    private void StartUpdateChecks()
+    {
+        var first = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        first.Tick += async (_, _) =>
+        {
+            first.Stop();
+            await AutoCheckUpdateAsync();
+        };
+        first.Start();
+
+        _updateTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromHours(6) };
+        _updateTimer.Tick += async (_, _) => await AutoCheckUpdateAsync();
+        _updateTimer.Start();
+    }
+
+    private async Task AutoCheckUpdateAsync()
+    {
+        try
+        {
+            if (!AppServices.Db.GetSettingBool("AutoCheckUpdate", true)) return;
+            if (_pendingUpdate != null || _updateDialogOpen) return;
+            var info = await UpdateService.CheckAsync();
+            if (info == null) return;
+            if (AppServices.Db.GetSetting("SkippedVersion", "") == info.Version.ToString(3)) return;
+
+            _pendingUpdate = info;
+            if (MainWindow != null && MainWindow.IsVisible)
+                ShowPendingUpdate();
+            else
+                _tray?.ShowBalloon("Update BELLin tersedia",
+                    "Versi " + info.Version.ToString(3) + " siap diunduh. Klik di sini untuk melihat.");
+        }
+        catch (Exception ex)
+        {
+            // Tanpa internet bukan masalah; cek lagi nanti.
+            AppPaths.WriteCrashLog("UpdateCheck: " + ex.Message);
+        }
+    }
+
+    private void OnTrayBalloonClicked()
+    {
+        if (_pendingUpdate == null) return;
+        ShowMainWindow();
+    }
+
+    /// <summary>Menampilkan popup update yang tertunda (bila ada).</summary>
+    public void ShowPendingUpdate()
+    {
+        if (_pendingUpdate == null || _updateDialogOpen) return;
+        var info = _pendingUpdate;
+        _updateDialogOpen = true;
+        try
+        {
+            var w = new UpdateWindow(info);
+            if (MainWindow != null && MainWindow.IsVisible) w.Owner = MainWindow;
+            w.ShowDialog();
+        }
+        finally
+        {
+            _updateDialogOpen = false;
+            _pendingUpdate = null;
+        }
+    }
+
+    /// <summary>Dipakai tombol "Periksa Update" di Pengaturan.</summary>
+    public void ShowUpdateDialog(UpdateInfo info)
+    {
+        _pendingUpdate = info;
+        ShowPendingUpdate();
+    }
+
+    public void ExitForUpdate()
+    {
+        IsExiting = true;
+        Shutdown();
     }
 
     private static void InitializeServices()
@@ -141,6 +233,8 @@ public partial class App : Application
         MainWindow.Topmost = true;   // paksa ke depan, lalu lepas
         MainWindow.Topmost = false;
         MainWindow.Focus();
+        if (_pendingUpdate != null && !_updateDialogOpen)
+            Dispatcher.BeginInvoke(new Action(ShowPendingUpdate));
     }
 
     public void HideMainWindowToTray()
@@ -191,6 +285,7 @@ public partial class App : Application
         try { SystemEvents.TimeChanged -= OnTimeChanged; } catch { }
         try { _showWait?.Unregister(null); } catch { }
         try { _showEvent?.Dispose(); } catch { }
+        try { _updateTimer?.Stop(); } catch { }
         try { _tray?.Dispose(); } catch { }
         try { AppServices.Player?.Dispose(); } catch { }
         try { AppServices.Engine?.Dispose(); } catch { }

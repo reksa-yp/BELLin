@@ -5,7 +5,7 @@ BELLin adalah aplikasi bel otomatis untuk kantor dan pabrik. Aplikasi berjalan d
 ## 1. Instalasi
 
 ### Opsi A: Installer (disarankan)
-1. Jalankan `BELLin-Setup-1.0.0.exe`.
+1. Jalankan `BELLin-Setup-<versi>.exe`.
 2. Biarkan opsi **"Jalankan BELLin otomatis setelah login Windows"** tercentang.
 3. Klik Install, lalu Finish. BELLin langsung berjalan dan ikonnya muncul di System Tray (pojok kanan bawah, dekat jam).
 
@@ -64,6 +64,12 @@ Klik kiri ikon untuk membuka dashboard. Klik kanan untuk: Open Dashboard, Play, 
 - **Jadwal khusus**: hari atau tanggal tertentu. Dengan opsi *Gantikan jadwal reguler*, jadwal reguler pada grup yang sama (atau semua, jika tanpa grup) tidak berbunyi pada hari itu.
 
 Hari libur mengalahkan semua jadwal, termasuk jadwal khusus. Jika pabrik tetap bekerja pada tanggal merah, nonaktifkan entri liburnya.
+
+### Popup Support Developer, Tentang, dan Update
+- Saat BELLin dibuka manual, muncul popup **"Aplikasi ini gratis"** berisi QR Saweria (saweria.co/reksayp). Popup tidak muncul saat BELLin start otomatis ke tray.
+- Bagian bawah jendela menampilkan watermark **Powered by ASKER**.
+- **Pengaturan → Tentang**: versi, copyright ASKER, QR/link Saweria, kontak admin@hdt-bersama.web.id.
+- **Update**: BELLin memeriksa rilis terbaru di GitHub saat dibuka dan tiap 6 jam. Jika ada versi baru, muncul popup (atau notifikasi tray bila jendela tersembunyi; klik untuk membuka) dengan tombol **Unduh & Pasang**. Bisa juga manual lewat **Periksa Update**, dan dimatikan lewat "Periksa update otomatis". Mode portable diarahkan ke halaman unduhan.
 
 ## 4. Konfigurasi Windows Startup
 

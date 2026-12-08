@@ -28,6 +28,7 @@
     <Content Include="Sounds\*.wav" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\saweria-qr.png"/>
     <Resource Include="Assets\wordmark.png" />
     <Resource Include="Assets\wordmark_light.png" />
   </ItemGroup>

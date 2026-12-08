@@ -6,6 +6,10 @@
         Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="236"/>
             <ColumnDefinition Width="*"/>
@@ -44,5 +48,13 @@
 
         <!-- ================= Konten halaman ================= -->
         <ContentControl x:Name="PageHost" Grid.Column="1" IsTabStop="False"/>
+
+        <!-- ================= Footer watermark ================= -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="14,5">
+            <TextBlock FontSize="11.5" Foreground="{DynamicResource SubtleTextBrush}" HorizontalAlignment="Center">
+                <Run Text="Powered by"/> <Run Text="ASKER" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+            </TextBlock>
+        </Border>
     </Grid>
 </Window>

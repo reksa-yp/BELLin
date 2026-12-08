@@ -3,10 +3,14 @@ REM ===========================================================================
 REM  Build BELLin: publish (self-contained), versi portable (ZIP), dan installer .exe
 REM  Syarat : .NET 8 SDK  (https://dotnet.microsoft.com/download/dotnet/8.0)
 REM           Inno Setup 6 (https://jrsoftware.org/isdl.php) untuk membuat installer
-REM  Hasil  : dist\BELLin-Setup-1.0.0.exe  dan  dist\BELLin-Portable.zip
+REM  Hasil  : dist\BELLin-Setup-<versi>.exe  dan  dist\BELLin-Portable.zip
 REM ===========================================================================
 setlocal
 cd /d "%~dp0"
+
+REM Versi: build.bat [versi]  (contoh: build.bat 1.2.0). Default 1.0.0
+set "VER=%~1"
+if "%VER%"=="" set "VER=1.0.0"
 
 where dotnet >nul 2>nul
 if errorlevel 1 (
@@ -21,7 +25,7 @@ mkdir dist
 echo.
 echo === [1/4] Publish aplikasi (win-x64, self-contained) ===
 dotnet publish src\OfficeBellSystem\OfficeBellSystem.csproj -c Release -r win-x64 --self-contained true ^
-  -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false -o publish\installed
+  -p:Version=%VER% -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false -o publish\installed
 if errorlevel 1 goto :fail
 
 echo.
@@ -44,7 +48,7 @@ if not defined ISCC (
   echo              Pasang dari https://jrsoftware.org/isdl.php lalu jalankan build.bat lagi.
   goto :done
 )
-"%ISCC%" installer\BELLin.iss
+"%ISCC%" /DAppVersion=%VER% installer\BELLin.iss
 if errorlevel 1 goto :fail
 
 :done
