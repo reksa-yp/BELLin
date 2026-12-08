@@ -449,7 +449,7 @@ public static class Loc
     private sealed class Slot { public string Original = ""; public string LastSet = ""; }
     private static readonly ConditionalWeakTable<object, Dictionary<string, Slot>> Slots = new();
 
- (Text, Content, Header, ToolTip, Title) di bawah elemen ini; aman dipanggil berulang.</summary>
+    /// <summary>Menerjemahkan semua teks tetap (Text, Content, Header, ToolTip, Title) di bawah elemen ini; aman dipanggil berulang.</summary>
     public static void Apply(DependencyObject? root)
     {
         if (root == null) return;
