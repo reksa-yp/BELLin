@@ -17,11 +17,12 @@
         <WrapPanel Grid.Row="1" Margin="0,18,0,12">
             <Button Content="＋ Tambah Grup" Style="{StaticResource AccentButton}" Click="Add_Click" Margin="0,0,8,6"/>
             <Button Content="Ganti Nama" Click="Rename_Click" Margin="0,0,8,6"/>
-            <Button Content="Hapus" Click="Delete_Click" Margin="0,0,8,6"/>
+            <Button Content="Pilih Semua" Click="SelectAll_Click" Margin="0,0,8,6"/>
+            <Button x:Name="DeleteButton" Content="Hapus Terpilih" Click="Delete_Click" Margin="0,0,8,6"/>
         </WrapPanel>
 
         <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
-            <DataGrid x:Name="Grid">
+            <DataGrid x:Name="Grid" SelectionMode="Extended" SelectionChanged="Grid_SelectionChanged" KeyDown="Grid_KeyDown">
                 <DataGrid.Columns>
                     <DataGridTemplateColumn Header="AKTIF" Width="80">
                         <DataGridTemplateColumn.CellTemplate>

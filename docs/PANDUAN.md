@@ -39,6 +39,13 @@ Status di dashboard harus **RUNNING**. Jika **PAUSED** atau **STOPPED**, bel tid
 | **Activity Log** | Riwayat bel yang berbunyi, dilewati, atau gagal, beserta alasannya. Filter tanggal, status, kata kunci, ekspor CSV. |
 | **Pengaturan** | Tema gelap/terang, auto-start, kebijakan bel terlewat, perangkat audio, backup/restore. |
 
+### Memilih dan menghapus banyak item
+Daftar di **Jadwal Bel, Audio / Suara, Grup / Shift, Hari Libur, dan Activity Log** mendukung pilihan ganda:
+- Tahan **Ctrl** untuk menambah pilihan satu per satu, atau **Shift** untuk memilih rentang.
+- Klik **Pilih Semua** untuk memilih seluruh baris yang sedang tampil (sesuai filter).
+- Klik **Hapus Terpilih** atau tekan tombol **Delete**. Aplikasi menampilkan konfirmasi berisi daftar yang akan dihapus.
+- Suara bawaan tidak ikut terhapus. Menghapus grup hanya melepas jadwalnya dari grup, jadwal tetap ada.
+
 ### Tombol kontrol
 - **PLAY**: mengaktifkan sistem (saat STOPPED).
 - **PAUSE**: menjeda seluruh bel otomatis dan menghentikan bel yang sedang berbunyi.

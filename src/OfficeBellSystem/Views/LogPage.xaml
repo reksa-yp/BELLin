@@ -42,12 +42,14 @@
                 <Button Content="Terapkan" Style="{StaticResource AccentButton}" Click="Apply_Click" Margin="0,0,8,0"/>
                 <Button Content="Hari ini" Click="Today_Click" Margin="0,0,8,0"/>
                 <Button Content="Ekspor CSV…" Click="Export_Click" Margin="0,0,8,0"/>
+                <Button Content="Pilih Semua" Click="SelectAll_Click" Margin="0,0,8,0"/>
+                <Button x:Name="DeleteButton" Content="Hapus Terpilih" Click="DeleteSelected_Click" Margin="0,0,8,0"/>
                 <Button Content="Hapus Semua Log" Click="Clear_Click"/>
             </StackPanel>
         </WrapPanel>
 
         <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
-            <DataGrid x:Name="Grid">
+            <DataGrid x:Name="Grid" SelectionMode="Extended" SelectionChanged="Grid_SelectionChanged" KeyDown="Grid_KeyDown">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="WAKTU" Binding="{Binding TimestampText}" Width="170"/>
                     <DataGridTextColumn Header="JADWAL" Binding="{Binding ScheduleName}" Width="1.1*"/>

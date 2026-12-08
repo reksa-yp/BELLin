@@ -37,7 +37,44 @@ public partial class LogPage : UserControl, IPage
 
         _current = AppServices.Db.GetLogs(from, to, status, SearchBox.Text, Limit);
         Grid.ItemsSource = _current;
-        CountText.Text = _current.Count + " entri" + (_current.Count >= Limit ? " (dibatasi " + Limit + " terbaru; persempit filter untuk melihat lainnya)" : "");
+        UpdateCount();
+    }
+
+    private void UpdateCount()
+    {
+        int picked = Grid.SelectedItems.Count;
+        CountText.Text = _current.Count + " entri" + (_current.Count >= Limit ? " (dibatasi " + Limit + " terbaru; persempit filter untuk melihat lainnya)" : "")
+                         + (picked > 0 ? " · " + picked + " dipilih" : "");
+        DeleteButton.Content = picked > 1 ? "Hapus Terpilih (" + picked + ")" : "Hapus Terpilih";
+    }
+
+    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateCount();
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        Grid.Focus();
+        Grid.SelectAll();
+    }
+
+    private void Grid_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && Grid.SelectedItems.Count > 0) { DeleteSelected_Click(sender, e); e.Handled = true; }
+    }
+
+    private void DeleteSelected_Click(object sender, RoutedEventArgs e)
+    {
+        var picked = Grid.SelectedItems.Cast<LogEntry>().ToList();
+        if (picked.Count == 0)
+        {
+            MessageBox.Show("Pilih entri log yang ingin dihapus. Tahan Ctrl atau Shift untuk memilih beberapa, atau klik Pilih Semua.",
+                "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var msg = "Hapus " + picked.Count + " entri log terpilih? Tindakan ini tidak dapat dibatalkan.";
+        if (MessageBox.Show(msg, "Hapus Log", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+        AppServices.Db.DeleteLogs(picked.Select(x => x.Id));
+        Reload();
     }
 
     private void Apply_Click(object sender, RoutedEventArgs e) => Reload();

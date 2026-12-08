@@ -395,6 +395,35 @@ CREATE INDEX IF NOT EXISTS IX_Logs_Key ON Logs(OccurrenceKey);";
         }
     }
 
+    /// <summary>Menjalankan beberapa perintah SQL untuk setiap id dalam satu transaksi (semua berhasil atau tidak sama sekali).</summary>
+    private void ExecMany<T>(IEnumerable<T> ids, params string[] sqls)
+    {
+        lock (_gate)
+        {
+            using var c = Open();
+            using var tx = c.BeginTransaction();
+            foreach (var id in ids)
+                foreach (var sql in sqls)
+                {
+                    using var cmd = Cmd(c, tx, sql, new (string, object?)[] { ("@id", id) });
+                    cmd.ExecuteNonQuery();
+                }
+            tx.Commit();
+        }
+    }
+
+    public void DeleteSounds(IEnumerable<int> ids) =>
+        ExecMany(ids, "DELETE FROM ScheduleSounds WHERE SoundId=@id", "DELETE FROM Sounds WHERE Id=@id");
+
+    public void DeleteGroups(IEnumerable<int> ids) =>
+        ExecMany(ids, "UPDATE Schedules SET GroupId=NULL WHERE GroupId=@id", "DELETE FROM Groups WHERE Id=@id");
+
+    public void DeleteHolidays(IEnumerable<int> ids) =>
+        ExecMany(ids, "DELETE FROM Holidays WHERE Id=@id");
+
+    public void DeleteLogs(IEnumerable<long> ids) =>
+        ExecMany(ids, "DELETE FROM Logs WHERE Id=@id");
+
     // ------------------------------------------------------------------ holidays
     public List<Holiday> GetHolidays()
     {
