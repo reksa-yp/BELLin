@@ -38,7 +38,7 @@ public partial class HolidaysPage : UserControl, IPage
         ToBox.Text = "";
         NameBox.Text = "";
         KindBox.SelectedIndex = 0;
-        SaveButton.Content = "＋ Tambah";
+        SaveButton.Content = Loc.T("＋ Tambah");
         CancelButton.Visibility = Visibility.Collapsed;
     }
 
@@ -46,7 +46,7 @@ public partial class HolidaysPage : UserControl, IPage
     {
         if (_suppress) return;
         int n = Grid.SelectedItems.Count;
-        DeleteButton.Content = n > 1 ? "Hapus Terpilih (" + n + ")" : "Hapus Terpilih";
+        DeleteButton.Content = Loc.T(n > 1 ? "Hapus Terpilih (" + n + ")" : "Hapus Terpilih");
         if (n != 1)
         {
             // Beberapa baris terpilih: formulir ubah dikosongkan agar tidak salah menyimpan ke satu baris.
@@ -59,7 +59,7 @@ public partial class HolidaysPage : UserControl, IPage
         ToBox.Text = h.DateTo.Date == h.DateFrom.Date ? "" : DateInput.FormatDate(h.DateTo);
         NameBox.Text = h.Name;
         KindBox.SelectedIndex = h.Kind == "Libur Perusahaan" ? 1 : h.Kind == "Hari Khusus" ? 2 : 0;
-        SaveButton.Content = "💾 Simpan Perubahan";
+        SaveButton.Content = Loc.T("💾 Simpan Perubahan");
         CancelButton.Visibility = Visibility.Visible;
     }
 
@@ -99,7 +99,7 @@ public partial class HolidaysPage : UserControl, IPage
         h.DateFrom = from;
         h.DateTo = to;
         h.Name = name;
-        h.Kind = ((ComboBoxItem)KindBox.SelectedItem).Content?.ToString() ?? "Libur Nasional";
+        h.Kind = ((ComboBoxItem)KindBox.SelectedItem).Tag?.ToString() ?? "Libur Nasional";
         AppServices.Db.SaveHoliday(h);
         AppServices.Engine.Reload();
         ResetForm();
@@ -117,7 +117,7 @@ public partial class HolidaysPage : UserControl, IPage
         var picked = Grid.SelectedItems.Cast<Holiday>().ToList();
         if (picked.Count == 0)
         {
-            MessageBox.Show("Pilih baris libur yang ingin dihapus. Tahan Ctrl atau Shift untuk memilih beberapa, atau klik Pilih Semua.",
+            Loc.Msg("Pilih baris libur yang ingin dihapus. Tahan Ctrl atau Shift untuk memilih beberapa, atau klik Pilih Semua.",
                 "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -129,7 +129,7 @@ public partial class HolidaysPage : UserControl, IPage
             msg = "Hapus " + picked.Count + " hari libur terpilih?\n\n" + string.Join("\n", picked.Take(8).Select(x => "• " + x.RangeText + "  " + x.Name));
             if (picked.Count > 8) msg += "\n… dan " + (picked.Count - 8) + " lainnya";
         }
-        if (MessageBox.Show(msg, "Hapus Libur", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (Loc.Msg(msg, "Hapus Libur", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
         AppServices.Db.DeleteHolidays(picked.Select(x => x.Id));
         AppServices.Engine.Reload();
@@ -148,5 +148,5 @@ public partial class HolidaysPage : UserControl, IPage
     }
 
     private static void Warn(string text) =>
-        MessageBox.Show(text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Warning);
+        Loc.Msg(text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Warning);
 }

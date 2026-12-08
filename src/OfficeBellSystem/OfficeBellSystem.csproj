@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <Content Include="Sounds\*.wav" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Sounds\*.mp3" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\saweria-qr.png"/>

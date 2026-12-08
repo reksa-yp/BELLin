@@ -44,8 +44,8 @@ public partial class SoundsPage : UserControl, IPage
     {
         var all = Grid.Items.Cast<SoundItem>().ToList();
         var picked = Grid.SelectedItems.Count;
-        InfoText.Text = all.Count + " suara · " + all.Count(x => !x.FileExists) + " file hilang" + (picked > 0 ? " · " + picked + " dipilih" : "");
-        DeleteButton.Content = picked > 1 ? "Hapus Terpilih (" + picked + ")" : "Hapus Terpilih";
+        InfoText.Text = all.Count + Loc.T(" suara · ") + all.Count(x => !x.FileExists) + Loc.T(" file hilang") + (picked > 0 ? " · " + picked + Loc.T(" dipilih") : "");
+        DeleteButton.Content = Loc.T(picked > 1 ? "Hapus Terpilih (" + picked + ")" : "Hapus Terpilih");
     }
 
     private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateInfo();
@@ -75,8 +75,8 @@ public partial class SoundsPage : UserControl, IPage
     {
         var dlg = new OpenFileDialog
         {
-            Title = "Pilih file audio bel",
-            Filter = "File audio|*.mp3;*.wav;*.wma;*.aac;*.m4a;*.flac;*.aiff|Semua file|*.*",
+            Title = Loc.T("Pilih file audio bel"),
+            Filter = Loc.T("File audio") + "|*.mp3;*.wav;*.wma;*.aac;*.m4a;*.flac;*.aiff|" + Loc.T("Semua file") + "|*.*",
             Multiselect = true
         };
         if (dlg.ShowDialog() != true) return;
@@ -99,7 +99,7 @@ public partial class SoundsPage : UserControl, IPage
         Reload();
         AppServices.Engine.Reload();
         if (failed.Count > 0)
-            MessageBox.Show("Sebagian file gagal ditambahkan:\n\n" + string.Join("\n", failed), "BELLin",
+            Loc.Msg("Sebagian file gagal ditambahkan:\n\n" + string.Join("\n", failed), "BELLin",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
@@ -139,7 +139,7 @@ public partial class SoundsPage : UserControl, IPage
         }
         if (builtIn.Count > 0) msg += "\n\n" + builtIn.Count + " suara bawaan yang ikut terpilih tidak akan dihapus.";
 
-        if (MessageBox.Show(msg, "Hapus Suara", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (Loc.Msg(msg, "Hapus Suara", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
 
         var files = picked.Where(x => x.FilePath.StartsWith("data:", StringComparison.OrdinalIgnoreCase)).Select(x => x.DisplayPath).ToList();
@@ -164,9 +164,9 @@ public partial class SoundsPage : UserControl, IPage
     private void Stop_Click(object sender, RoutedEventArgs e) => AppServices.Player.StopPreview();
 
     private void OnPreviewFailed(string message) =>
-        Dispatcher.BeginInvoke(new Action(() => MessageBox.Show("Gagal memutar audio:\n" + message, "BELLin",
+        Dispatcher.BeginInvoke(new Action(() => Loc.Msg("Gagal memutar audio:\n" + message, "BELLin",
             MessageBoxButton.OK, MessageBoxImage.Warning)));
 
     private static void Info(string text) =>
-        MessageBox.Show(text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+        Loc.Msg(text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
 }

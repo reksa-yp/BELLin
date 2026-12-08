@@ -9,6 +9,11 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                 <StackPanel>
                     <TextBlock Text="Tampilan" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                    <TextBlock Text="Bahasa / Language" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="LanguageBox" Width="220" HorizontalAlignment="Left" Margin="0,0,0,12" SelectionChanged="Language_Changed">
+                        <ComboBoxItem Content="Bahasa Indonesia" Tag="id"/>
+                        <ComboBoxItem Content="English" Tag="en"/>
+                    </ComboBox>
                     <ComboBox x:Name="ThemeBox" Width="220" HorizontalAlignment="Left" SelectionChanged="Theme_Changed">
                         <ComboBoxItem Content="Mode Gelap" Tag="Dark"/>
                         <ComboBoxItem Content="Mode Terang" Tag="Light"/>

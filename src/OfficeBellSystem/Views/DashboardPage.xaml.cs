@@ -13,19 +13,12 @@ namespace OfficeBellSystem.Views;
 
 public partial class DashboardPage : UserControl, IPage
 {
-    private static readonly CultureInfo Idn = CreateCulture();
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+        private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _volTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
     private bool _loading = true;
     private bool _planDirty = true;
     private bool _animating;
     private int _lastMinute = -1;
-
-    private static CultureInfo CreateCulture()
-    {
-        try { return new CultureInfo("id-ID"); }
-        catch { return CultureInfo.CurrentCulture; }
-    }
 
     public DashboardPage()
     {
@@ -69,13 +62,13 @@ public partial class DashboardPage : UserControl, IPage
         {
             var now = DateTime.Now;
             ClockText.Text = now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-            DateText.Text = now.ToString("dddd, dd MMMM yyyy", Idn);
+            DateText.Text = now.ToString("dddd, dd MMMM yyyy", Loc.Culture);
 
             var engine = AppServices.Engine;
             var next = engine.GetNext(now);
             if (next == null)
             {
-                NextName.Text = "Tidak ada jadwal berikutnya";
+                NextName.Text = Loc.T("Tidak ada jadwal berikutnya");
                 NextTime.Text = "";
                 Countdown.Text = "--:--:--";
             }
@@ -84,11 +77,11 @@ public partial class DashboardPage : UserControl, IPage
                 var left = next.Time - now;
                 if (left < TimeSpan.Zero) left = TimeSpan.Zero;
                 NextName.Text = next.Schedule.Name;
-                NextTime.Text = (next.Time.Date == now.Date ? "Hari ini" : next.Time.ToString("dddd, dd MMM", Idn))
-                                + " pukul " + next.Time.ToString("HH:mm", CultureInfo.InvariantCulture)
-                                + (engine.State == EngineState.Running ? "" : "  (sistem tidak aktif — bel tidak akan berbunyi)");
+                NextTime.Text = (next.Time.Date == now.Date ? Loc.T("Hari ini") : next.Time.ToString("dddd, dd MMM", Loc.Culture))
+                                + (Loc.IsEnglish ? " at " : " pukul ") + next.Time.ToString("HH:mm", CultureInfo.InvariantCulture)
+                                + (engine.State == EngineState.Running ? "" : Loc.T("  (sistem tidak aktif — bel tidak akan berbunyi)"));
                 Countdown.Text = left.TotalDays >= 1
-                    ? (int)left.TotalDays + "h " + left.Hours.ToString("00") + ":" + left.Minutes.ToString("00") + ":" + left.Seconds.ToString("00")
+                    ? (int)left.TotalDays + (Loc.IsEnglish ? "d " : "h ") + left.Hours.ToString("00") + ":" + left.Minutes.ToString("00") + ":" + left.Seconds.ToString("00")
                     : ((int)left.TotalHours).ToString("00") + ":" + left.Minutes.ToString("00") + ":" + left.Seconds.ToString("00");
             }
 
@@ -107,7 +100,7 @@ public partial class DashboardPage : UserControl, IPage
         var plan = AppServices.Engine.GetPlan(DateTime.Today);
         PlanGrid.ItemsSource = plan;
         int done = plan.Count(p => p.State == "ok");
-        PlanSummary.Text = plan.Count + " bel · " + done + " sudah berbunyi";
+        PlanSummary.Text = Loc.T(plan.Count + " bel · " + done + " sudah berbunyi");
         var next = plan.FirstOrDefault(p => p.State == "next");
         if (next != null) PlanGrid.ScrollIntoView(next);
     }
@@ -143,11 +136,11 @@ public partial class DashboardPage : UserControl, IPage
         bool playing = job != null || AppServices.Player.IsPreviewing;
 
         if (job != null)
-            AudioStatus.Text = "Sedang membunyikan: " + job.ScheduleName + " — " + job.AudioNames;
+            AudioStatus.Text = Loc.T("Sedang membunyikan: ") + job.ScheduleName + " — " + job.AudioNames;
         else if (AppServices.Player.IsPreviewing)
-            AudioStatus.Text = "Memutar pratinjau audio";
+            AudioStatus.Text = Loc.T("Memutar pratinjau audio");
         else
-            AudioStatus.Text = "Audio: siap";
+            AudioStatus.Text = Loc.T("Audio: siap");
 
         if (playing && !_animating)
         {

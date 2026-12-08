@@ -28,16 +28,17 @@ public partial class ScheduleEditWindow : Window
     public ScheduleEditWindow(Schedule? existing)
     {
         InitializeComponent();
+        Loc.Apply(this);
         _isNew = existing == null;
         _s = existing ?? new Schedule { Type = ScheduleType.Weekly, DaysMask = 62 };
-        HeaderText.Text = _isNew ? "Jadwal Baru" : "Ubah Jadwal";
-        Title = _isNew ? "Jadwal Baru" : "Ubah Jadwal";
+        HeaderText.Text = Loc.T(_isNew ? "Jadwal Baru" : "Ubah Jadwal");
+        Title = Loc.T(_isNew ? "Jadwal Baru" : "Ubah Jadwal");
 
         foreach (var d in Schedule.DayOrderMonFirst)
         {
             var b = new ToggleButton
             {
-                Content = Schedule.DayShort[d],
+                Content = Schedule.DayName(d),
                 Tag = d,
                 Style = (Style)FindResource("ChipToggle")
             };
@@ -45,7 +46,7 @@ public partial class ScheduleEditWindow : Window
             DaysPanel.Children.Add(b);
         }
 
-        var groups = new List<GroupChoice> { new() { Id = null, Name = "(Tanpa grup)" } };
+        var groups = new List<GroupChoice> { new() { Id = null, Name = Loc.T("(Tanpa grup)") } };
         groups.AddRange(AppServices.Db.GetGroups().Select(g => new GroupChoice { Id = g.Id, Name = g.Name }));
         GroupBox.ItemsSource = groups;
 
@@ -75,6 +76,12 @@ public partial class ScheduleEditWindow : Window
         {
             var snd = _lib.FirstOrDefault(x => x.Id == id);
             if (snd != null) _chosen.Add(snd);
+        }
+
+        if (_isNew && _chosen.Count == 0)
+        {
+            var def = _lib.FirstOrDefault(x => x.FilePath.EndsWith(OfficeBellSystem.Data.Database.DefaultSoundFile, StringComparison.OrdinalIgnoreCase));
+            if (def != null) { _chosen.Add(def); LibBox.SelectedItem = def; }
         }
 
         _loaded = true;
@@ -204,5 +211,5 @@ public partial class ScheduleEditWindow : Window
     }
 
     private void Warn(string text) =>
-        MessageBox.Show(this, text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Warning);
+        Loc.Msg(this, text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Warning);
 }

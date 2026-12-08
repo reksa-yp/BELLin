@@ -1,4 +1,5 @@
 using System.Windows;
+using OfficeBellSystem.Services;
 using System.Windows.Input;
 
 namespace OfficeBellSystem.Views;
@@ -11,8 +12,9 @@ public partial class InputDialog : Window
     public InputDialog(string title, string prompt, string initial = "")
     {
         InitializeComponent();
-        Title = title;
-        PromptText.Text = prompt;
+        Title = Loc.T(title);
+        PromptText.Text = Loc.T(prompt);
+        Loc.Apply(this);
         InputBox.Text = initial;
         Loaded += (_, _) => { InputBox.Focus(); InputBox.SelectAll(); };
     }

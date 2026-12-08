@@ -404,7 +404,7 @@ public sealed class SchedulerEngine : IDisposable
 
         foreach (var o in GetDay(snap, date).OrderBy(x => x.Time))
         {
-            var sounds = string.Join(" + ", o.Schedule.SoundIds.Select(id => snap.Sounds.TryGetValue(id, out var s) ? s.Name : "(dihapus)"));
+            var sounds = string.Join(" + ", o.Schedule.SoundIds.Select(id => snap.Sounds.TryGetValue(id, out var s) ? s.Name : Loc.T("(dihapus)")));
             string state, text;
 
             if (_results.TryGetValue(o.Key, out var res))
@@ -414,26 +414,26 @@ public sealed class SchedulerEngine : IDisposable
                 var msg = parts.Length > 1 ? parts[1] : "";
                 switch (status)
                 {
-                    case "Success": state = "ok"; text = "Dibunyikan"; break;
-                    case "Failed": state = "fail"; text = "Gagal: " + msg; break;
-                    case "Stopped": state = "skip"; text = "Dihentikan"; break;
-                    case "Queued": state = "next"; text = "Sedang diputar"; break;
-                    default: state = "skip"; text = "Dilewati: " + msg; break;
+                    case "Success": state = "ok"; text = Loc.T("Dibunyikan"); break;
+                    case "Failed": state = "fail"; text = Loc.T("Gagal: ") + Loc.T(msg); break;
+                    case "Stopped": state = "skip"; text = Loc.T("Dihentikan"); break;
+                    case "Queued": state = "next"; text = Loc.T("Sedang diputar"); break;
+                    default: state = "skip"; text = Loc.T("Dilewati: ") + Loc.T(msg); break;
                 }
             }
             else if (o.SkipReason != null)
             {
-                state = "skip"; text = "Tidak berbunyi: " + o.SkipReason;
+                state = "skip"; text = Loc.T("Tidak berbunyi: ") + Loc.T(o.SkipReason);
             }
             else if (o.Time > now)
             {
                 bool isNext = next != null && next.Key == o.Key;
                 state = isNext ? "next" : "wait";
-                text = isNext ? "Berikutnya" : "Menunggu";
+                text = Loc.T(isNext ? "Berikutnya" : "Menunggu");
             }
             else
             {
-                state = "skip"; text = "Tidak tercatat";
+                state = "skip"; text = Loc.T("Tidak tercatat");
             }
 
             list.Add(new PlanItem { Time = o.Time, Name = o.Schedule.Name, Sounds = sounds, State = state, StatusText = text });

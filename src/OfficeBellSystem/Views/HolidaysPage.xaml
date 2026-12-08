@@ -41,9 +41,9 @@
                     <StackPanel Grid.Column="6">
                         <TextBlock Text="Jenis" FontSize="12" Margin="0,0,0,4" Foreground="{DynamicResource SubtleTextBrush}"/>
                         <ComboBox x:Name="KindBox" SelectedIndex="0">
-                            <ComboBoxItem Content="Libur Nasional"/>
-                            <ComboBoxItem Content="Libur Perusahaan"/>
-                            <ComboBoxItem Content="Hari Khusus"/>
+                            <ComboBoxItem Content="Libur Nasional" Tag="Libur Nasional"/>
+                            <ComboBoxItem Content="Libur Perusahaan" Tag="Libur Perusahaan"/>
+                            <ComboBoxItem Content="Hari Khusus" Tag="Hari Khusus"/>
                         </ComboBox>
                     </StackPanel>
                 </Grid>
@@ -68,7 +68,7 @@
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="TANGGAL" Binding="{Binding RangeText}" Width="220"/>
                     <DataGridTextColumn Header="NAMA" Binding="{Binding Name}" Width="*"/>
-                    <DataGridTextColumn Header="JENIS" Binding="{Binding Kind}" Width="170"/>
+                    <DataGridTextColumn Header="JENIS" Binding="{Binding KindText}" Width="170"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

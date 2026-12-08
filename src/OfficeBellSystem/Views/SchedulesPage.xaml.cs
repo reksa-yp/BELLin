@@ -38,9 +38,9 @@ public partial class SchedulesPage : UserControl, IPage
         try
         {
             var prev = GroupFilter.SelectedItem as FilterItem;
-            var items = new List<FilterItem> { new() { Label = "Semua grup", All = true } };
+            var items = new List<FilterItem> { new() { Label = Loc.T("Semua grup"), All = true } };
             items.AddRange(AppServices.Db.GetGroups().Select(g => new FilterItem { Label = g.Name, GroupId = g.Id }));
-            items.Add(new FilterItem { Label = "Tanpa grup", NoGroup = true });
+            items.Add(new FilterItem { Label = Loc.T("Tanpa grup"), NoGroup = true });
             GroupFilter.ItemsSource = items;
             GroupFilter.SelectedItem = items.FirstOrDefault(i =>
                 prev != null && i.All == prev.All && i.NoGroup == prev.NoGroup && i.GroupId == prev.GroupId) ?? items[0];
@@ -66,8 +66,8 @@ public partial class SchedulesPage : UserControl, IPage
     {
         var shown = Grid.Items.Count;
         var picked = Grid.SelectedItems.Count;
-        CountText.Text = shown + " jadwal · " + _all.Count(x => x.Enabled) + " aktif (semua grup)" + (picked > 0 ? " · " + picked + " dipilih" : "");
-        DeleteButton.Content = picked > 1 ? "Hapus Terpilih (" + picked + ")" : "Hapus Terpilih";
+        CountText.Text = shown + Loc.T(" jadwal · ") + _all.Count(x => x.Enabled) + Loc.T(" aktif (semua grup)") + (picked > 0 ? " · " + picked + Loc.T(" dipilih") : "");
+        DeleteButton.Content = Loc.T(picked > 1 ? "Hapus Terpilih (" + picked + ")" : "Hapus Terpilih");
     }
 
     private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateCount();
@@ -155,7 +155,7 @@ public partial class SchedulesPage : UserControl, IPage
             if (picked.Count > 8) preview += "\n… dan " + (picked.Count - 8) + " lainnya";
             msg = "Hapus " + picked.Count + " jadwal terpilih?\n\n" + preview + "\n\nTindakan ini tidak dapat dibatalkan.";
         }
-        var r = MessageBox.Show(msg, "Hapus Jadwal", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+        var r = Loc.Msg(msg, "Hapus Jadwal", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
         if (r != MessageBoxResult.Yes) return;
 
         AppServices.Db.DeleteSchedules(picked.Select(x => x.Id));
@@ -192,9 +192,9 @@ public partial class SchedulesPage : UserControl, IPage
     private void OnPreviewFailed(string message)
     {
         Dispatcher.BeginInvoke(new Action(() =>
-            MessageBox.Show("Gagal memutar audio:\n" + message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Warning)));
+            Loc.Msg("Gagal memutar audio:\n" + message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Warning)));
     }
 
     private static void Info(string text) =>
-        MessageBox.Show(text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+        Loc.Msg(text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
 }

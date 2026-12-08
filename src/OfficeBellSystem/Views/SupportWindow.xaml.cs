@@ -9,6 +9,7 @@ public partial class SupportWindow : Window
     public SupportWindow()
     {
         InitializeComponent();
+        Loc.Apply(this);
     }
 
     private void Saweria_Click(object sender, RoutedEventArgs e) => AppInfo.OpenUrl(AppInfo.SaweriaUrl);

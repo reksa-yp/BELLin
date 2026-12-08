@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Loc.Apply(this);
 
         _pages["NavDashboard"] = new DashboardPage();
         _pages["NavSchedules"] = new SchedulesPage();
@@ -35,6 +36,7 @@ public partial class MainWindow : Window
 
         Navigate("NavDashboard");
 
+        Loc.Changed += () => Dispatcher.BeginInvoke(new Action(OnLanguageChanged));
         ThemeService.Changed += UpdateBrand;
         UpdateBrand();
 
@@ -71,7 +73,16 @@ public partial class MainWindow : Window
         if (PageHost == null || !_pages.TryGetValue(key, out var page)) return;
         _currentKey = key;
         PageHost.Content = page;
+        Loc.Apply(page);
         if (page is IPage p) p.OnShown();
+    }
+
+    private void OnLanguageChanged()
+    {
+        Loc.Apply(this);
+        foreach (var page in _pages.Values) Loc.Apply(page);
+        RefreshCurrentPage();
+        UpdateSidebarStatus();
     }
 
     private void RefreshCurrentPage()
@@ -102,8 +113,8 @@ public partial class MainWindow : Window
 
             var next = engine.GetNext(DateTime.Now);
             SideNext.Text = next == null
-                ? "Tidak ada jadwal berikutnya"
-                : "Berikutnya " + next.Time.ToString("HH:mm") + " · " + next.Schedule.Name;
+                ? Loc.T("Tidak ada jadwal berikutnya")
+                : Loc.T("Berikutnya ") + next.Time.ToString("HH:mm") + " · " + next.Schedule.Name;
         }
         catch { /* tampilan saja, abaikan */ }
     }

@@ -65,6 +65,10 @@ Klik kiri ikon untuk membuka dashboard. Klik kanan untuk: Open Dashboard, Play, 
 
 Hari libur mengalahkan semua jadwal, termasuk jadwal khusus. Jika pabrik tetap bekerja pada tanggal merah, nonaktifkan entri liburnya.
 
+### Bahasa dan nada default
+- **Pengaturan → Tampilan → Bahasa / Language**: pilih Bahasa Indonesia atau English. Berlaku langsung tanpa restart dan tersimpan. Nama jadwal, grup, dan suara buatan Anda tidak diterjemahkan. Riwayat log lama ikut tampil dalam bahasa yang dipilih.
+- Nada default bel adalah **Bel Sekolah (Default)** (`school_bell.mp3`): dipakai jadwal contoh dan otomatis terpilih saat membuat jadwal baru.
+
 ### Popup Support Developer, Tentang, dan Update
 - Saat BELLin dibuka manual, muncul popup **"Aplikasi ini gratis"** berisi QR Saweria (saweria.co/reksayp). Popup tidak muncul saat BELLin start otomatis ke tray.
 - Bagian bawah jendela menampilkan watermark **Powered by ASKER**.

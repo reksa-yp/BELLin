@@ -67,7 +67,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             AppPaths.WriteCrashLog("Startup: " + ex);
-            MessageBox.Show("BELLin gagal dimulai:\n\n" + ex.Message +
+            Loc.Msg("BELLin gagal dimulai:\n\n" + ex.Message +
                             "\n\nDetail tersimpan di: " + AppPaths.LogDir,
                 "BELLin", MessageBoxButton.OK, MessageBoxImage.Error);
             IsExiting = true;
@@ -138,8 +138,8 @@ public partial class App : Application
             if (MainWindow != null && MainWindow.IsVisible)
                 ShowPendingUpdate();
             else
-                _tray?.ShowBalloon("Update BELLin tersedia",
-                    "Versi " + info.Version.ToString(3) + " siap diunduh. Klik di sini untuk melihat.");
+                _tray?.ShowBalloon(Loc.T("Update BELLin tersedia"),
+                    Loc.T("Versi ") + info.Version.ToString(3) + " " + Loc.T("siap diunduh. Klik di sini untuk melihat."));
         }
         catch (Exception ex)
         {
@@ -192,6 +192,7 @@ public partial class App : Application
         db.Initialize();
         db.SeedIfFirstRun();
         AppServices.Db = db;
+        Loc.SetLanguage(db.GetSetting("Language", Loc.Indonesian), raise: false);
 
         var player = new BellPlayer();
         AppServices.Player = player;
@@ -245,7 +246,7 @@ public partial class App : Application
 
     public void ExitApplication()
     {
-        var result = MessageBox.Show(
+        var result = Loc.Msg(
             "Jika aplikasi ditutup, bel otomatis TIDAK akan berbunyi sampai aplikasi dijalankan kembali.\n\nKeluar dari BELLin?",
             "Exit Application", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
         if (result != MessageBoxResult.Yes) return;

@@ -46,10 +46,19 @@ public partial class SettingsPage : UserControl, IPage
         DeviceBox.SelectedItem = devices.FirstOrDefault(d => d == saved) ?? DefaultDevice;
 
         AutoUpdateBox.IsChecked = db.GetSettingBool("AutoCheckUpdate", true);
-        AboutText.Text = "BELLin " + AppInfo.VersionText + " · Bel otomatis untuk kantor dan pabrik\n" +
-                         "Mode: " + (AppPaths.IsPortable ? "Portable" : "Terpasang") + "\n" +
-                         "Folder data: " + AppPaths.DataDir;
+        LanguageBox.SelectedIndex = Loc.IsEnglish ? 1 : 0;
+        AboutText.Text = "BELLin " + AppInfo.VersionText + Loc.T(" · Bel otomatis untuk kantor dan pabrik") + "\n" +
+                         Loc.T("Mode: ") + (AppPaths.IsPortable ? "Portable" : Loc.T("Terpasang")) + "\n" +
+                         Loc.T("Folder data: ") + AppPaths.DataDir;
         _loading = false;
+    }
+
+    private void Language_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        var lang = (LanguageBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? Loc.Indonesian;
+        AppServices.Db.SetSetting("Language", lang);
+        Loc.SetLanguage(lang);   // MainWindow menerjemahkan ulang semua halaman
     }
 
     private void Email_Click(object sender, RoutedEventArgs e) => AppInfo.OpenUrl("mailto:" + AppInfo.Email);
@@ -62,23 +71,23 @@ public partial class SettingsPage : UserControl, IPage
     private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
     {
         CheckUpdateButton.IsEnabled = false;
-        UpdateStatus.Text = "Memeriksa…";
+        UpdateStatus.Text = Loc.T("Memeriksa…");
         try
         {
             var info = await UpdateService.CheckAsync();
             if (info == null)
             {
-                UpdateStatus.Text = "Sudah versi terbaru (" + AppInfo.VersionText + ").";
+                UpdateStatus.Text = Loc.T("Sudah versi terbaru (") + AppInfo.VersionText + ").";
             }
             else
             {
-                UpdateStatus.Text = "Versi " + info.Version.ToString(3) + " tersedia.";
+                UpdateStatus.Text = Loc.T("Versi ") + info.Version.ToString(3) + Loc.T(" tersedia.");
                 ((App)Application.Current).ShowUpdateDialog(info);
             }
         }
         catch (Exception ex)
         {
-            UpdateStatus.Text = "Tidak dapat memeriksa update (" + ex.Message + ")";
+            UpdateStatus.Text = Loc.T("Tidak dapat memeriksa update (") + ex.Message + ")";
         }
         finally
         {
@@ -105,7 +114,7 @@ public partial class SettingsPage : UserControl, IPage
         catch (Exception ex)
         {
             AutoStartBox.IsChecked = StartupService.IsEnabled();
-            MessageBox.Show("Gagal mengubah pengaturan startup:\n" + ex.Message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Loc.Msg("Gagal mengubah pengaturan startup:\n" + ex.Message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -147,28 +156,28 @@ public partial class SettingsPage : UserControl, IPage
     {
         var dlg = new SaveFileDialog
         {
-            Title = "Simpan backup BELLin",
-            Filter = "Backup BELLin|*.zip",
+            Title = Loc.T("Simpan backup BELLin"),
+            Filter = "BELLin backup|*.zip",
             FileName = "BELLin-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".zip"
         };
         if (dlg.ShowDialog() != true) return;
         try
         {
             BackupService.CreateBackup(AppServices.Db, dlg.FileName);
-            MessageBox.Show("Backup berhasil disimpan:\n" + dlg.FileName, "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+            Loc.Msg("Backup berhasil disimpan:\n" + dlg.FileName, "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Backup gagal:\n" + ex.Message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Error);
+            Loc.Msg("Backup gagal:\n" + ex.Message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     private void Restore_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Title = "Pilih file backup BELLin", Filter = "Backup BELLin|*.zip" };
+        var dlg = new OpenFileDialog { Title = Loc.T("Pilih file backup BELLin"), Filter = "BELLin backup|*.zip" };
         if (dlg.ShowDialog() != true) return;
 
-        if (MessageBox.Show("Semua jadwal dan pengaturan saat ini akan diganti dengan isi backup.\n" +
+        if (Loc.Msg("Semua jadwal dan pengaturan saat ini akan diganti dengan isi backup.\n" +
                             "Backup otomatis kondisi saat ini disimpan di folder Backups.\n\nLanjutkan restore?",
                 "Restore", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
@@ -180,17 +189,17 @@ public partial class SettingsPage : UserControl, IPage
             AppServices.ApplySettings();
             AppServices.RaiseDataRestored();
             OnShown();
-            MessageBox.Show("Restore berhasil.", "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+            Loc.Msg("Restore berhasil.", "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Restore gagal:\n" + ex.Message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Error);
+            Loc.Msg("Restore gagal:\n" + ex.Message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e)
     {
         try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + AppPaths.DataDir + "\"") { UseShellExecute = true }); }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "BELLin"); }
+        catch (Exception ex) { Loc.Msg(ex.Message, "BELLin"); }
     }
 }

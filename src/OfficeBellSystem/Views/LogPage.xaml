@@ -55,7 +55,7 @@
                     <DataGridTextColumn Header="JADWAL" Binding="{Binding ScheduleName}" Width="1.1*"/>
                     <DataGridTextColumn Header="AUDIO" Binding="{Binding AudioName}" Width="1.1*"/>
                     <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="100" CellStyle="{StaticResource StatusCellStyle}"/>
-                    <DataGridTextColumn Header="KETERANGAN" Binding="{Binding Message}" Width="2*"/>
+                    <DataGridTextColumn Header="KETERANGAN" Binding="{Binding MessageText}" Width="2*"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

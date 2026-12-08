@@ -27,7 +27,7 @@ public partial class GroupsPage : UserControl, IPage
     private void UpdateButton()
     {
         int n = Grid.SelectedItems.Count;
-        DeleteButton.Content = n > 1 ? "Hapus Terpilih (" + n + ")" : "Hapus Terpilih";
+        DeleteButton.Content = Loc.T(n > 1 ? "Hapus Terpilih (" + n + ")" : "Hapus Terpilih");
     }
 
     private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateButton();
@@ -81,7 +81,7 @@ public partial class GroupsPage : UserControl, IPage
             if (picked.Count > 8) msg += "\n… dan " + (picked.Count - 8) + " lainnya";
             if (schedules > 0) msg += "\n\nTotal " + schedules + " jadwal di grup ini tidak dihapus, hanya dilepas dari grup.";
         }
-        if (MessageBox.Show(msg, "Hapus Grup", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (Loc.Msg(msg, "Hapus Grup", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
 
         AppServices.Db.DeleteGroups(picked.Select(x => x.Id));
@@ -101,5 +101,5 @@ public partial class GroupsPage : UserControl, IPage
     }
 
     private static void Info(string text) =>
-        MessageBox.Show(text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+        Loc.Msg(text, "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
 }

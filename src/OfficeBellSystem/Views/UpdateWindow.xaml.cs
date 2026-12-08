@@ -16,22 +16,23 @@ public partial class UpdateWindow : Window
     public UpdateWindow(UpdateInfo info)
     {
         InitializeComponent();
+        Loc.Apply(this);
         _info = info;
 
-        VersionText.Text = "Versi " + AppInfo.VersionText + "  →  " + info.Version.ToString(3) +
+        VersionText.Text = Loc.T("Versi ") + AppInfo.VersionText + "  →  " + info.Version.ToString(3) +
                            (info.Size > 0 ? "   ·   " + (info.Size / 1048576.0).ToString("0.0") + " MB" : "");
-        NotesText.Text = string.IsNullOrWhiteSpace(info.Notes) ? "Perbaikan dan peningkatan." : info.Notes;
+        NotesText.Text = string.IsNullOrWhiteSpace(info.Notes) ? Loc.T("Perbaikan dan peningkatan.") : info.Notes;
 
         if (!CanInstall)
         {
-            DownloadButton.Content = "Buka Halaman Unduhan";
-            StatusText.Text = AppPaths.IsPortable
+            DownloadButton.Content = Loc.T("Buka Halaman Unduhan");
+            StatusText.Text = Loc.T(AppPaths.IsPortable
                 ? "Mode portable: unduh BELLin-Portable.zip dari halaman rilis, lalu timpa folder aplikasi."
-                : "File installer tidak ditemukan pada rilis ini. Buka halaman unduhan.";
+                : "File installer tidak ditemukan pada rilis ini. Buka halaman unduhan.");
         }
         else
         {
-            StatusText.Text = "Aplikasi akan ditutup sebentar untuk memasang update. Jadwal dan pengaturan Anda tetap aman.";
+            StatusText.Text = Loc.T("Aplikasi akan ditutup sebentar untuk memasang update. Jadwal dan pengaturan Anda tetap aman.");
         }
     }
 
@@ -52,7 +53,7 @@ public partial class UpdateWindow : Window
         SetButtons(false);
         Progress.Value = 0;
         Progress.Visibility = Visibility.Visible;
-        StatusText.Text = "Mengunduh…";
+        StatusText.Text = Loc.T("Mengunduh…");
         _cts = new CancellationTokenSource();
 
         try
@@ -60,11 +61,11 @@ public partial class UpdateWindow : Window
             var progress = new Progress<double>(p =>
             {
                 Progress.Value = p * 100;
-                StatusText.Text = "Mengunduh… " + (int)(p * 100) + "%";
+                StatusText.Text = Loc.T("Mengunduh… ") + (int)(p * 100) + "%";
             });
             var file = await UpdateService.DownloadAsync(_info, progress, _cts.Token);
 
-            StatusText.Text = "Selesai. Menjalankan installer…";
+            StatusText.Text = Loc.T("Selesai. Menjalankan installer…");
             Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
             AppServices.Engine.NotifySystemEvent("Memasang update ke versi " + _info.Version.ToString(3) + ".");
             ((App)Application.Current).ExitForUpdate();
@@ -78,12 +79,12 @@ public partial class UpdateWindow : Window
             AppPaths.WriteCrashLog("Update download: " + ex);
             if (IsVisible)
             {
-                MessageBox.Show(this, "Gagal mengunduh atau menjalankan update:\n" + ex.Message +
+                Loc.Msg(this, "Gagal mengunduh atau menjalankan update:\n" + ex.Message +
                                 "\n\nAnda bisa mengunduhnya manual dari halaman rilis.", "BELLin",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 Progress.Visibility = Visibility.Collapsed;
-                StatusText.Text = "Gagal. Coba lagi, atau unduh manual dari halaman rilis.";
-                DownloadButton.Content = "Coba Lagi";
+                StatusText.Text = Loc.T("Gagal. Coba lagi, atau unduh manual dari halaman rilis.");
+                DownloadButton.Content = Loc.T("Coba Lagi");
             }
         }
         finally

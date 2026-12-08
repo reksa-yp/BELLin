@@ -1,4 +1,5 @@
 using System;
+using OfficeBellSystem.Services;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -18,13 +19,13 @@ public sealed class SoundItem
     public bool IsBuiltIn { get; set; }
     public double DurationSec { get; set; }
 
-    public string Kind => IsBuiltIn ? "Bawaan" : "Kustom";
+    public string Kind => Loc.T(IsBuiltIn ? "Bawaan" : "Kustom");
     public string DurationText => DurationSec <= 0
         ? "-"
         : TimeSpan.FromSeconds(DurationSec).ToString(DurationSec >= 3600 ? @"h\:mm\:ss" : @"m\:ss");
     public string DisplayPath => OfficeBellSystem.Services.AppPaths.ResolveSoundPath(FilePath);
     public bool FileExists => System.IO.File.Exists(DisplayPath);
-    public string FileStatus => FileExists ? "Tersedia" : "File hilang";
+    public string FileStatus => Loc.T(FileExists ? "Tersedia" : "File hilang");
 
     public override string ToString() => Name;
 }
@@ -44,6 +45,7 @@ public sealed class Holiday
     public DateTime DateTo { get; set; } = DateTime.Today;
     public string Name { get; set; } = "";
     public string Kind { get; set; } = "Libur Nasional";
+    public string KindText => Loc.T(Kind);
     public bool Enabled { get; set; } = true;
 
     public string RangeText => DateFrom.Date == DateTo.Date
@@ -54,6 +56,7 @@ public sealed class Holiday
 public sealed class Schedule
 {
     public static readonly string[] DayShort = { "Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab" }; // indeks = (int)DayOfWeek
+    public static string DayName(int d) => Loc.T(DayShort[d]);
     public static readonly int[] DayOrderMonFirst = { 1, 2, 3, 4, 5, 6, 0 };
 
     public int Id { get; set; }
@@ -79,7 +82,7 @@ public sealed class Schedule
     public string SoundSummary { get; set; } = "";
 
     public string TimeText => TimeOfDay.Hours.ToString("00") + ":" + TimeOfDay.Minutes.ToString("00");
-    public string KindText => IsSpecial ? (ReplaceRegular ? "Khusus (ganti reguler)" : "Khusus") : "Reguler";
+    public string KindText => Loc.T(IsSpecial ? (ReplaceRegular ? "Khusus (ganti reguler)" : "Khusus") : "Reguler");
 
     public string WhenText
     {
@@ -88,14 +91,14 @@ public sealed class Schedule
             switch (Type)
             {
                 case ScheduleType.Daily:
-                    return "Setiap hari";
+                    return Loc.T("Setiap hari");
                 case ScheduleType.Weekly:
-                    if ((DaysMask & 127) == 127) return "Setiap hari";
-                    var names = DayOrderMonFirst.Where(d => ((DaysMask >> d) & 1) == 1).Select(d => DayShort[d]);
+                    if ((DaysMask & 127) == 127) return Loc.T("Setiap hari");
+                    var names = DayOrderMonFirst.Where(d => ((DaysMask >> d) & 1) == 1).Select(d => DayName(d));
                     var joined = string.Join(", ", names);
-                    return joined.Length == 0 ? "(tidak ada hari)" : joined;
+                    return joined.Length == 0 ? Loc.T("(tidak ada hari)") : joined;
                 default:
-                    if (!DateFrom.HasValue) return "(tanggal belum diisi)";
+                    if (!DateFrom.HasValue) return Loc.T("(tanggal belum diisi)");
                     var from = DateFrom.Value;
                     var to = DateTo ?? from;
                     return from.Date == to.Date
@@ -138,6 +141,7 @@ public sealed class LogEntry
     public string AudioName { get; set; } = "";
     public string Status { get; set; } = "";
     public string Message { get; set; } = "";
+    public string MessageText => Loc.T(Message);
     public string TimestampText => Timestamp.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 }
 

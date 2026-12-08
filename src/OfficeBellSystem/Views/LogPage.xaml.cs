@@ -32,8 +32,7 @@ public partial class LogPage : UserControl, IPage
         if (!DateInput.TryParseDate(ToBox.Text, out var to)) to = from;
         if (to < from) to = from;
 
-        var status = (StatusBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        if (status == "Semua") status = null;
+        var status = StatusBox.SelectedIndex <= 0 ? null : (StatusBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
 
         _current = AppServices.Db.GetLogs(from, to, status, SearchBox.Text, Limit);
         Grid.ItemsSource = _current;
@@ -43,9 +42,9 @@ public partial class LogPage : UserControl, IPage
     private void UpdateCount()
     {
         int picked = Grid.SelectedItems.Count;
-        CountText.Text = _current.Count + " entri" + (_current.Count >= Limit ? " (dibatasi " + Limit + " terbaru; persempit filter untuk melihat lainnya)" : "")
-                         + (picked > 0 ? " · " + picked + " dipilih" : "");
-        DeleteButton.Content = picked > 1 ? "Hapus Terpilih (" + picked + ")" : "Hapus Terpilih";
+        CountText.Text = _current.Count + Loc.T(" entri") + (_current.Count >= Limit ? Loc.T(" (dibatasi ") + Limit + Loc.T(" terbaru; persempit filter untuk melihat lainnya)") : "")
+                         + (picked > 0 ? " · " + picked + Loc.T(" dipilih") : "");
+        DeleteButton.Content = Loc.T(picked > 1 ? "Hapus Terpilih (" + picked + ")" : "Hapus Terpilih");
     }
 
     private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateCount();
@@ -66,12 +65,12 @@ public partial class LogPage : UserControl, IPage
         var picked = Grid.SelectedItems.Cast<LogEntry>().ToList();
         if (picked.Count == 0)
         {
-            MessageBox.Show("Pilih entri log yang ingin dihapus. Tahan Ctrl atau Shift untuk memilih beberapa, atau klik Pilih Semua.",
+            Loc.Msg("Pilih entri log yang ingin dihapus. Tahan Ctrl atau Shift untuk memilih beberapa, atau klik Pilih Semua.",
                 "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var msg = "Hapus " + picked.Count + " entri log terpilih? Tindakan ini tidak dapat dibatalkan.";
-        if (MessageBox.Show(msg, "Hapus Log", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (Loc.Msg(msg, "Hapus Log", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
         AppServices.Db.DeleteLogs(picked.Select(x => x.Id));
         Reload();
@@ -95,19 +94,19 @@ public partial class LogPage : UserControl, IPage
     {
         if (_current.Count == 0)
         {
-            MessageBox.Show("Tidak ada data log pada filter ini.", "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+            Loc.Msg("Tidak ada data log pada filter ini.", "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var dlg = new SaveFileDialog
         {
-            Title = "Ekspor log",
+            Title = Loc.T("Ekspor log"),
             Filter = "CSV|*.csv",
             FileName = "BELLin-log-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".csv"
         };
         if (dlg.ShowDialog() != true) return;
 
         static string Q(string s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
-        var sb = new StringBuilder("Waktu,Jadwal,Audio,Status,Keterangan\r\n");
+        var sb = new StringBuilder(Loc.T("Waktu,Jadwal,Audio,Status,Keterangan") + "\r\n");
         foreach (var l in _current)
             sb.Append(Q(l.TimestampText)).Append(',').Append(Q(l.ScheduleName)).Append(',').Append(Q(l.AudioName))
               .Append(',').Append(Q(l.Status)).Append(',').Append(Q(l.Message)).Append("\r\n");
@@ -117,13 +116,13 @@ public partial class LogPage : UserControl, IPage
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Gagal menyimpan file:\n" + ex.Message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Error);
+            Loc.Msg("Gagal menyimpan file:\n" + ex.Message, "BELLin", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show("Hapus SEMUA riwayat log? Tindakan ini tidak dapat dibatalkan.", "Hapus Log",
+        if (Loc.Msg("Hapus SEMUA riwayat log? Tindakan ini tidak dapat dibatalkan.", "Hapus Log",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         AppServices.Db.ClearLogs();
         Reload();

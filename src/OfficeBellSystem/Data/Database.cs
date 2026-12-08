@@ -20,8 +20,12 @@ public sealed class Database
     private readonly object _gate = new();
     public string DbPath { get; }
 
+    /// <summary>Nada bel bawaan utama: dipakai jadwal contoh dan jadwal baru.</summary>
+    public const string DefaultSoundFile = "school_bell.mp3";
+
     public static readonly (string Name, string File)[] BuiltInSounds =
     {
+        ("Bel Sekolah (Default)", DefaultSoundFile),
         ("Bel Sekolah Klasik", "bell_classic.wav"),
         ("Chime Lembut", "chime_soft.wav"),
         ("Ding Dong", "ding_dong.wav"),
@@ -149,6 +153,18 @@ CREATE INDEX IF NOT EXISTS IX_Logs_Key ON Logs(OccurrenceKey);";
             if (!exists)
                 Insert("INSERT INTO Sounds(Name,FilePath,IsBuiltIn,DurationSec) VALUES(@n,@p,1,0)", ("@n", name), ("@p", stored));
         }
+        MigrateDefaultBell();
+    }
+
+    /// <summary>Sekali saja: jadwal yang masih memakai bel klasik lama dialihkan ke nada default baru.</summary>
+    private void MigrateDefaultBell()
+    {
+        if (GetSetting("DefaultBellMigrated", "0") == "1") return;
+        var oldId = Query("SELECT Id FROM Sounds WHERE FilePath=@p", r => r.GetInt32(0), ("@p", "app:Sounds/bell_classic.wav"));
+        var newId = Query("SELECT Id FROM Sounds WHERE FilePath=@p", r => r.GetInt32(0), ("@p", "app:Sounds/" + DefaultSoundFile));
+        if (oldId.Count > 0 && newId.Count > 0)
+            Exec("UPDATE ScheduleSounds SET SoundId=@n WHERE SoundId=@o", ("@n", newId[0]), ("@o", oldId[0]));
+        SetSetting("DefaultBellMigrated", "1");
     }
 
     /// <summary>Mengisi data contoh pada pemakaian pertama (jadwal kerja Senin–Jumat + 1 grup).</summary>
@@ -162,15 +178,15 @@ CREATE INDEX IF NOT EXISTS IX_Logs_Key ON Logs(OccurrenceKey);";
 
         var samples = new (string Time, string Name, string File)[]
         {
-            ("07:55", "Persiapan kerja", "chime_soft.wav"),
-            ("08:00", "Mulai kerja", "bell_classic.wav"),
-            ("10:00", "Istirahat pagi", "ding_dong.wav"),
-            ("10:15", "Masuk kerja kembali", "bell_classic.wav"),
-            ("12:00", "Istirahat siang", "ding_dong.wav"),
-            ("13:00", "Mulai kerja kembali", "bell_classic.wav"),
-            ("15:00", "Istirahat sore", "ding_dong.wav"),
-            ("15:15", "Masuk kerja kembali", "bell_classic.wav"),
-            ("17:00", "Selesai kerja", "shift_horn.wav"),
+            ("07:55", "Persiapan kerja", DefaultSoundFile),
+            ("08:00", "Mulai kerja", DefaultSoundFile),
+            ("10:00", "Istirahat pagi", DefaultSoundFile),
+            ("10:15", "Masuk kerja kembali", DefaultSoundFile),
+            ("12:00", "Istirahat siang", DefaultSoundFile),
+            ("13:00", "Mulai kerja kembali", DefaultSoundFile),
+            ("15:00", "Istirahat sore", DefaultSoundFile),
+            ("15:15", "Masuk kerja kembali", DefaultSoundFile),
+            ("17:00", "Selesai kerja", DefaultSoundFile),
         };
         foreach (var s in samples)
         {

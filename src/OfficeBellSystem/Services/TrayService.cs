@@ -97,7 +97,7 @@ public sealed class TrayService : IDisposable
         try
         {
             _icon.ShowBalloonTip(3000, "BELLin",
-                "Aplikasi tetap berjalan di System Tray. Bel otomatis tetap aktif.", WinForms.ToolTipIcon.Info);
+                Loc.T("Aplikasi tetap berjalan di System Tray. Bel otomatis tetap aktif."), WinForms.ToolTipIcon.Info);
         }
         catch { }
     }
