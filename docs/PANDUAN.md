@@ -22,7 +22,7 @@ Installer memasang untuk pengguna saat ini tanpa hak Administrator. Pilih "semua
 Saat pertama dijalankan, BELLin berisi **jadwal contoh Senin–Jumat** (07:55, 08:00, 10:00, 10:15, 12:00, 13:00, 15:00, 15:15, 17:00) dan 6 audio bawaan. Ubah atau hapus sesuai kebutuhan di halaman **Jadwal Bel**.
 
 1. **Jadwal Bel** → *Tambah Jadwal*: isi keterangan, jam, hari, dan pilih suara.
-2. Klik **▶ Coba Suara** untuk memastikan speaker menyala dan volume pas.
+2. Klik **▶ Coba Suara** untuk memastikan speaker menyala dan volume pas. Semua suara pada jadwal diputar berurutan.
 3. Tutup jendela dengan tombol **X**. Aplikasi tetap berjalan di System Tray dan bel tetap berbunyi.
 
 Status di dashboard harus **RUNNING**. Jika **PAUSED** atau **STOPPED**, bel tidak berbunyi.
@@ -38,6 +38,7 @@ Status di dashboard harus **RUNNING**. Jika **PAUSED** atau **STOPPED**, bel tid
 | **Hari Libur** | Tanggal atau rentang tanggal tanpa bel (libur nasional, perusahaan, hari khusus). |
 | **Activity Log** | Riwayat bel yang berbunyi, dilewati, atau gagal, beserta alasannya. Filter tanggal, status, kata kunci, ekspor CSV. |
 | **Pengaturan** | Tema gelap/terang, auto-start, kebijakan bel terlewat, perangkat audio, backup/restore. |
+| **Panduan** | Tur aplikasi, langkah memulai, dan latihan langsung dengan data contoh. Data asli tidak berubah dan bel tetap berbunyi selama latihan. |
 
 ### Memilih dan menghapus banyak item
 Daftar di **Jadwal Bel, Audio / Suara, Grup / Shift, Hari Libur, dan Activity Log** mendukung pilihan ganda:
@@ -73,7 +74,7 @@ Hari libur mengalahkan semua jadwal, termasuk jadwal khusus. Jika pabrik tetap b
 - Saat BELLin dibuka manual, muncul popup **"Aplikasi ini gratis"** berisi QR Saweria (saweria.co/reksayp). Popup tidak muncul saat BELLin start otomatis ke tray.
 - Bagian bawah jendela menampilkan watermark **Powered by ASKER**.
 - **Pengaturan → Tentang**: versi, copyright ASKER, QR/link Saweria, kontak admin@hdt-bersama.web.id.
-- **Update**: BELLin memeriksa rilis terbaru di GitHub saat dibuka dan tiap 6 jam. Jika ada versi baru, muncul popup (atau notifikasi tray bila jendela tersembunyi; klik untuk membuka) dengan tombol **Unduh & Pasang**. Bisa juga manual lewat **Periksa Update**, dan dimatikan lewat "Periksa update otomatis". Mode portable diarahkan ke halaman unduhan.
+- **Update**: BELLin memeriksa rilis terbaru di GitHub 10 detik setelah dijalankan dan tiap 6 jam (diulang tiap 10 menit jika internet belum tersambung). Jika ada versi baru, muncul popup dengan tombol **Unduh & Pasang**, juga saat jendela tersembunyi di System Tray. Setelah terpasang, BELLin terbuka lagi sendiri. **Nanti** mengingatkan lagi besok, **Lewati versi ini** tidak menampilkan versi itu lagi. Bisa juga manual lewat **Periksa Update**, dan dimatikan lewat "Periksa update otomatis". Mode portable diarahkan ke halaman unduhan.
 
 ## 4. Konfigurasi Windows Startup
 

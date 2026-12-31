@@ -79,16 +79,24 @@ internal static class SelfTest
         g = AppServices.RealDb.GetGroups(), h = AppServices.RealDb.GetHolidays(), n = AppServices.RealDb.GetSounds().Select(x => x.Name)
     });
 
-    private static void Press(FrameworkElement el)
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
+
+    /// <summary>Klik mouse sungguhan, jadi lapisan sorotan ikut teruji.</summary>
+    private static async Task ClickAt(FrameworkElement el)
     {
-        switch (el)
-        {
-            case CheckBox c: ((IToggleProvider)new CheckBoxAutomationPeer(c)).Toggle(); break;
-            case Button b: ((IInvokeProvider)new ButtonAutomationPeer(b)).Invoke(); break;
-            case DataGridRow r: r.IsSelected = true; break;
-            default: Check(false, "tidak tahu cara menekan " + el.GetType().Name); break;
-        }
+        // Baris tabel: tekan kolom keterangan. Kotak centang lebar: tekan kotaknya di kiri.
+        double x = el is DataGridRow ? el.ActualWidth * 0.3 : el is CheckBox ? 9 : el.ActualWidth / 2;
+        var p = el.PointToScreen(new Point(x, el.ActualHeight / 2));
+        SetCursorPos((int)p.X, (int)p.Y);
+        await Task.Delay(120);
+        mouse_event(2, 0, 0, 0, UIntPtr.Zero);
+        await Task.Delay(60);
+        mouse_event(4, 0, 0, 0, UIntPtr.Zero);
+        await Task.Delay(60);
     }
+
+    private static void Press(Button b) => ((IInvokeProvider)new ButtonAutomationPeer(b)).Invoke();
 
     /// <summary>Menjalankan panduan yang sedang aktif seperti pengguna: menekan, mengisi contoh, lalu Lanjut.</summary>
     private static async Task Drive(string name)
@@ -108,7 +116,7 @@ internal static class SelfTest
             Shot(name + "-" + (i + 1));
             if (s.Mode == StepMode.Click)
             {
-                if (Tour.CurrentTarget != null) Press(Tour.CurrentTarget);
+                if (Tour.CurrentTarget != null) await ClickAt(Tour.CurrentTarget);
                 if (!await Until(() => !Tour.Active || Tour.Index != i, 6000)) { Check(false, name + " langkah " + (i + 1) + ": klik tidak melanjutkan"); Tour.Next(); }
             }
             else
@@ -140,6 +148,9 @@ internal static class SelfTest
             var w = Win<WelcomeWindow>()!;
             Press((Button)((StackPanel)w.Content).Children[3]);
             Check(await Until(() => Tour.Active), "tur dimulai dari tawaran");
+            await Until(() => Tour.CurrentTarget != null);
+            await ClickAt(main.NavLog);
+            Check(main.NavDashboard.IsChecked == true, "klik di bagian gelap tidak berpengaruh");
             await Drive("tur");
 
             // 2. Update: cek otomatis 10 detik setelah start harus menunggu tur selesai, lalu tampil (build uji = 1.0.0)
@@ -162,12 +173,12 @@ internal static class SelfTest
             // 3b. Keluar di tengah latihan saat dialog terbuka
             Guides.StartLesson(Guides.Lessons()[0]);
             await Until(() => Tour.CurrentTarget != null);
-            Press(Tour.CurrentTarget!);
+            await ClickAt(Tour.CurrentTarget!);
             await Until(() => Win<ScheduleEditWindow>() != null && Tour.CurrentTarget != null);
             // pengguna menutup dialog sendiri: panduan kembali ke langkah pembuka
             Win<ScheduleEditWindow>()!.Close();
             Check(await Until(() => Tour.Index == 0 && Tour.CurrentTarget != null, 4000), "dialog ditutup: kembali ke langkah pembuka");
-            Press(Tour.CurrentTarget!);
+            await ClickAt(Tour.CurrentTarget!);
             await Until(() => Win<ScheduleEditWindow>() != null && Tour.Index == 1);
             Tour.Stop(false);
             await Task.Delay(300);
