@@ -8,7 +8,7 @@ on:
     branches: ["uji/**"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   uji:
@@ -62,8 +62,11 @@ jobs:
           "Versi $v, proses: $($run.Id)"
           if ($v -notlike '1.0.99*' -or -not $run) { throw 'update tidak terpasang atau aplikasi tidak terbuka lagi' }
 
-      - uses: actions/upload-artifact@v4
+      # Tangkapan layar disimpan di cabang sementara "hasil-uji" agar mudah dilihat.
+      - name: Simpan tangkapan layar
         if: always()
-        with:
-          name: hasil-uji
-          path: uji/hasil
+        shell: bash
+        run: |
+          cd uji/hasil && git init -q -b hasil-uji && git add . 
+          git -c user.name=uji -c user.email=uji@users.noreply.github.com commit -qm "Hasil uji"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" hasil-uji
