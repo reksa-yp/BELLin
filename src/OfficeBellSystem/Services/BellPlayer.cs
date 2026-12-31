@@ -51,6 +51,12 @@ public sealed class BellPlayer : IDisposable
     /// <summary>(job, status: Success|Failed|Stopped|Skipped, pesan)</summary>
     public event Action<BellJob, string, string>? JobFinished;
     public event Action<string>? PreviewFailed;
+    /// <summary>Suara pratinjau yang mulai diputar: (urutan mulai 1, jumlah suara, nama).</summary>
+    public event Action<int, int, string>? PreviewStep;
+    /// <summary>Berapa kali pratinjau dimulai sejak aplikasi berjalan (dipakai panduan interaktif).</summary>
+    public int PreviewCount { get; private set; }
+    /// <summary>Pengganti perangkat audio, hanya untuk pengujian otomatis.</summary>
+    internal static Func<IWavePlayer>? OutputFactory { get; set; }
 
     public int MasterVolume => Volatile.Read(ref _masterVolume);
 
@@ -187,7 +193,7 @@ public sealed class BellPlayer : IDisposable
                 source = new LoopStream(reader); // putar berulang sampai durasi tercapai
 
             using var done = new ManualResetEventSlim(false);
-            using var output = new WaveOutEvent { DeviceNumber = ResolveDevice(AudioDevice) };
+            using IWavePlayer output = OutputFactory?.Invoke() ?? new WaveOutEvent { DeviceNumber = ResolveDevice(AudioDevice) };
             Exception? playbackError = null;
             output.PlaybackStopped += (_, e) => { playbackError = e.Exception; done.Set(); };
             output.Init(source);
@@ -236,23 +242,46 @@ public sealed class BellPlayer : IDisposable
     }
 
     // ------------------------------------------------------------------ preview (tombol "Coba suara")
-    public void Preview(string path, int volumePercent, int durationSeconds = 0)
+    public void Preview(BellSound sound, int volumePercent) => PreviewSequence(new[] { sound }, volumePercent, 0, 0);
+
+    /// <summary>Memutar semua suara satu per satu sesuai urutan jadwal (satu putaran), lengkap dengan batas durasi dan jedanya.</summary>
+    public void PreviewSequence(IReadOnlyList<BellSound> sounds, int volumePercent, int durationSeconds, int gapSeconds)
     {
         StopPreview();
+        PreviewCount++;
         var cts = new CancellationTokenSource();
+        var ct = cts.Token;
         lock (_previewLock) { _previewCts = cts; }
         IsPreviewing = true;
         RaisePlayback();
 
         Task.Run(() =>
         {
+            var errors = new List<string>();
             try
             {
-                if (!File.Exists(path)) throw new FileNotFoundException("File audio tidak ditemukan.");
-                PlayFile(path, volumePercent, durationSeconds, cts.Token);
+                for (int i = 0; i < sounds.Count; i++)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var snd = sounds[i];
+                    try { PreviewStep?.Invoke(i + 1, sounds.Count, snd.Name); } catch { }
+                    try
+                    {
+                        if (!File.Exists(snd.Path)) throw new FileNotFoundException("File audio tidak ditemukan.");
+                        PlayFile(snd.Path, volumePercent, durationSeconds, ct);
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch (Exception ex)
+                    {
+                        // Satu file bermasalah tidak menghentikan suara berikutnya.
+                        var msg = snd.Name + ": " + ex.Message;
+                        if (!errors.Contains(msg)) errors.Add(msg);
+                        continue;
+                    }
+                    if (i < sounds.Count - 1 && gapSeconds > 0) ct.WaitHandle.WaitOne(TimeSpan.FromSeconds(gapSeconds));
+                }
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex) { PreviewFailed?.Invoke(ex.Message); }
             finally
             {
                 lock (_previewLock)
@@ -261,6 +290,7 @@ public sealed class BellPlayer : IDisposable
                 }
                 cts.Dispose();
                 RaisePlayback();
+                if (errors.Count > 0) PreviewFailed?.Invoke(string.Join("\n", errors));
             }
         });
     }

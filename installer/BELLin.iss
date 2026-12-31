@@ -54,6 +54,14 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Jalankan BELLin sekarang"; Flags: nowait postinstall skipifsilent
+; Update dari dalam aplikasi (/SILENT /UPDATE=1): BELLin dibuka lagi supaya bel tetap berjalan.
+Filename: "{app}\{#AppExe}"; Parameters: "--setelah-update"; Flags: nowait runasoriginaluser; Check: IsAppUpdate
+
+[Code]
+function IsAppUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
 
 [UninstallDelete]
 ; Data pengguna (jadwal, log, audio kustom) di %LocalAppData%\BELLin sengaja TIDAK dihapus.

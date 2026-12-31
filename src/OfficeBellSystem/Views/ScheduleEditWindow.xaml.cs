@@ -84,6 +84,11 @@ public partial class ScheduleEditWindow : Window
             if (def != null) { _chosen.Add(def); LibBox.SelectedItem = def; }
         }
 
+        // Layar kecil: jendela tidak boleh lebih tinggi dari area kerja, supaya tombol Simpan selalu terlihat.
+        Height = Math.Max(MinHeight, Math.Min(Height, SystemParameters.WorkArea.Height - 16));
+        AppServices.Player.PreviewStep += OnPreviewStep;
+        AppServices.Player.PlaybackChanged += OnPlaybackChanged;
+
         _loaded = true;
         Type_Changed(null!, null!);
         if (_isNew) NameBox.Focus();
@@ -133,12 +138,25 @@ public partial class ScheduleEditWindow : Window
 
     private void Test_Click(object sender, RoutedEventArgs e)
     {
-        var snd = ChosenList.SelectedItem as SoundItem ?? _chosen.FirstOrDefault();
-        if (snd == null) { Warn("Tambahkan minimal satu suara terlebih dulu."); return; }
+        if (_chosen.Count == 0) { Warn("Tambahkan minimal satu suara terlebih dulu."); return; }
         AppServices.Player.PreviewFailed -= OnPreviewFailed;
         AppServices.Player.PreviewFailed += OnPreviewFailed;
-        AppServices.Player.Preview(snd.DisplayPath, (int)Math.Round(VolSlider.Value), 0);
+        // Semua suara di daftar diputar berurutan, sama seperti saat bel berbunyi.
+        int.TryParse(DurationBox.Text, out var dur);
+        int.TryParse(GapBox.Text, out var gap);
+        AppServices.Player.PreviewSequence(_chosen.Select(x => new BellSound(x.Name, x.DisplayPath)).ToList(),
+            (int)Math.Round(VolSlider.Value), Math.Clamp(dur, 0, 3600), Math.Clamp(gap, 0, 600));
     }
+
+    internal int ChosenCount => _chosen.Count;
+
+    private void OnPreviewStep(int no, int total, string name) => Dispatcher.BeginInvoke(new Action(() =>
+        TestStatus.Text = "♪ " + (total > 1 ? no + "/" + total + "  " : "") + name));
+
+    private void OnPlaybackChanged() => Dispatcher.BeginInvoke(new Action(() =>
+    {
+        if (!AppServices.Player.IsPreviewing) TestStatus.Text = "";
+    }));
 
     private void StopTest_Click(object sender, RoutedEventArgs e) => AppServices.Player.StopPreview();
 
@@ -148,6 +166,8 @@ public partial class ScheduleEditWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         AppServices.Player.PreviewFailed -= OnPreviewFailed;
+        AppServices.Player.PreviewStep -= OnPreviewStep;
+        AppServices.Player.PlaybackChanged -= OnPlaybackChanged;
         AppServices.Player.StopPreview();
         base.OnClosed(e);
     }

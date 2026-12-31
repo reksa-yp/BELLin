@@ -52,6 +52,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: BELLin ${{ github.ref_name }}
+          body_path: docs/RILIS.md
           files: dist/*
 
       # Rilis dari Run workflow / push biasa: nomor otomatis v1.0.<nomor run>.
@@ -63,7 +64,5 @@ jobs:
           name: BELLin v1.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: true
-          body: |
-            Installer Windows (`BELLin-Setup-${{ env.VER }}.exe`) dan versi portable (`BELLin-Portable.zip`).
-            Panduan: docs/PANDUAN.md
+          body_path: docs/RILIS.md
           files: dist/*

@@ -96,18 +96,39 @@ public partial class App : Application
             // Popup "Aplikasi ini gratis" hanya saat dibuka manual, bukan saat autostart ke tray.
             Dispatcher.BeginInvoke(new Action(() =>
             {
-                try { new SupportWindow { Owner = main }.ShowDialog(); } catch (Exception ex) { AppPaths.WriteCrashLog("Support: " + ex); }
+                try
+                {
+                    if (!e.Args.Contains("--setelah-update")) new SupportWindow { Owner = main }.ShowDialog();
+                    OfferGuide();
+                }
+                catch (Exception ex) { AppPaths.WriteCrashLog("Support: " + ex); }
             }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
 
         _tray.BalloonClicked += OnTrayBalloonClicked;
         StartUpdateChecks();
+#if UJI
+        SelfTest.Run(this);
+#endif
+    }
+
+    /// <summary>Sekali saja: menawarkan tur aplikasi saat jendela utama terlihat.</summary>
+    private void OfferGuide()
+    {
+        if (MainWindow == null || !MainWindow.IsVisible || Tour.Active || AppServices.RealDb.GetSettingBool("GuideOffered", false)) return;
+        AppServices.RealDb.SetSettingBool("GuideOffered", true);
+        var w = new WelcomeWindow { Owner = MainWindow };
+        w.ShowDialog();
+        if (w.Choice == WelcomeChoice.Tour) Guides.StartTour();
+        else if (w.Choice == WelcomeChoice.Guide) ((MainWindow)MainWindow).GoTo("NavGuide");
     }
 
     // ---------------- Update otomatis ----------------
     private System.Windows.Threading.DispatcherTimer? _updateTimer;
     private UpdateInfo? _pendingUpdate;
     private bool _updateDialogOpen;
+    private DateTime _updateSnoozeUntil = DateTime.MinValue;
+    private System.Windows.Threading.DispatcherTimer? _retryTimer, _showTimer;
 
     private void StartUpdateChecks()
     {
@@ -128,24 +149,44 @@ public partial class App : Application
     {
         try
         {
-            if (!AppServices.Db.GetSettingBool("AutoCheckUpdate", true)) return;
-            if (_pendingUpdate != null || _updateDialogOpen) return;
+            if (!AppServices.RealDb.GetSettingBool("AutoCheckUpdate", true)) return;
+            if (_pendingUpdate != null || _updateDialogOpen || DateTime.Now < _updateSnoozeUntil) return;
             var info = await UpdateService.CheckAsync();
             if (info == null) return;
-            if (AppServices.Db.GetSetting("SkippedVersion", "") == info.Version.ToString(3)) return;
+            if (AppServices.RealDb.GetSetting("SkippedVersion", "") == info.Version.ToString(3)) return;
 
             _pendingUpdate = info;
-            if (MainWindow != null && MainWindow.IsVisible)
-                ShowPendingUpdate();
-            else
-                _tray?.ShowBalloon(Loc.T("Update BELLin tersedia"),
-                    Loc.T("Versi ") + info.Version.ToString(3) + " " + Loc.T("siap diunduh. Klik di sini untuk melihat."));
+            ShowUpdateWhenFree();
         }
         catch (Exception ex)
         {
-            // Tanpa internet bukan masalah; cek lagi nanti.
+            // Internet sering belum tersambung saat PC baru menyala: coba lagi 10 menit kemudian.
             AppPaths.WriteCrashLog("UpdateCheck: " + ex.Message);
+            _retryTimer?.Stop();
+            _retryTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
+            _retryTimer.Tick += async (s, _) =>
+            {
+                ((System.Windows.Threading.DispatcherTimer)s!).Stop();
+                await AutoCheckUpdateAsync();
+            };
+            _retryTimer.Start();
         }
+    }
+
+    /// <summary>Popup menunggu sampai dialog lain (dukungan, ubah jadwal, panduan) selesai supaya tidak memotong pekerjaan pengguna.</summary>
+    private void ShowUpdateWhenFree()
+    {
+        if (!Tour.Active && !System.Windows.Interop.ComponentDispatcher.IsThreadModal) { ShowPendingUpdate(); return; }
+        if (_showTimer != null) return;
+        _showTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _showTimer.Tick += (_, _) =>
+        {
+            if (Tour.Active || System.Windows.Interop.ComponentDispatcher.IsThreadModal) return;
+            _showTimer?.Stop();
+            _showTimer = null;
+            ShowPendingUpdate();
+        };
+        _showTimer.Start();
     }
 
     private void OnTrayBalloonClicked()
@@ -163,11 +204,29 @@ public partial class App : Application
         try
         {
             var w = new UpdateWindow(info);
-            if (MainWindow != null && MainWindow.IsVisible) w.Owner = MainWindow;
-            w.ShowDialog();
+            w.Closed += (_, _) =>
+            {
+                _updateDialogOpen = false;
+                _pendingUpdate = null;
+                _updateSnoozeUntil = DateTime.Now.AddHours(24); // "Nanti": diingatkan lagi besok atau saat aplikasi dibuka ulang
+            };
+            if (MainWindow != null && MainWindow.IsVisible)
+            {
+                w.Owner = MainWindow;
+                w.ShowDialog();
+            }
+            else
+            {
+                // Jendela utama tersembunyi di System Tray: popup tetap tampil di layar, tanpa merebut ketikan pengguna.
+                w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                w.Topmost = true;
+                w.ShowActivated = false;
+                w.Show();
+            }
         }
-        finally
+        catch (Exception ex)
         {
+            AppPaths.WriteCrashLog("UpdateWindow: " + ex);
             _updateDialogOpen = false;
             _pendingUpdate = null;
         }
@@ -179,6 +238,17 @@ public partial class App : Application
         _pendingUpdate = info;
         ShowPendingUpdate();
     }
+
+    /// <summary>Installer menolak berjalan selama mutex ini ada, jadi dilepas sebelum installer dijalankan.</summary>
+    public void ReleaseInstanceLock()
+    {
+        try { _mutex?.ReleaseMutex(); } catch { }
+        try { _mutex?.Dispose(); } catch { }
+        _mutex = null;
+    }
+
+    /// <summary>Installer gagal dijalankan: kunci satu-instance dipasang lagi.</summary>
+    public void RestoreInstanceLock() => _mutex ??= new Mutex(true, MutexName);
 
     public void ExitForUpdate()
     {
@@ -236,6 +306,8 @@ public partial class App : Application
         MainWindow.Focus();
         if (_pendingUpdate != null && !_updateDialogOpen)
             Dispatcher.BeginInvoke(new Action(ShowPendingUpdate));
+        else if (!_updateDialogOpen && !Tour.Active && !System.Windows.Interop.ComponentDispatcher.IsThreadModal)
+            Dispatcher.BeginInvoke(new Action(OfferGuide), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 
     public void HideMainWindowToTray()

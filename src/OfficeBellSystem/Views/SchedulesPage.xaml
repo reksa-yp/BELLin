@@ -15,12 +15,12 @@
         </StackPanel>
 
         <DockPanel Grid.Row="1" Margin="0,18,0,12" LastChildFill="False">
-            <Button Content="＋ Tambah Jadwal" Style="{StaticResource AccentButton}" Click="Add_Click" Margin="0,0,8,0"/>
-            <Button Content="Ubah" Click="Edit_Click" Margin="0,0,8,0"/>
+            <Button Content="＋ Tambah Jadwal" x:Name="AddButton" Style="{StaticResource AccentButton}" Click="Add_Click" Margin="0,0,8,0"/>
+            <Button x:Name="EditButton" Content="Ubah" Click="Edit_Click" Margin="0,0,8,0"/>
             <Button Content="Duplikat" Click="Duplicate_Click" Margin="0,0,8,0"/>
             <Button Content="Pilih Semua" Click="SelectAll_Click" Margin="0,0,8,0"/>
             <Button x:Name="DeleteButton" Content="Hapus Terpilih" Click="Delete_Click" Margin="0,0,8,0"/>
-            <Button Content="▶ Coba Suara" Click="Test_Click" Margin="0,0,8,0"/>
+            <Button x:Name="TestButton" Content="▶ Coba Suara" ToolTip="Memutar semua suara jadwal ini secara berurutan" Click="Test_Click" Margin="0,0,8,0"/>
             <Button Content="■" ToolTip="Hentikan pratinjau" Click="StopTest_Click" Width="40"/>
             <ComboBox x:Name="GroupFilter" DockPanel.Dock="Right" Width="200" SelectionChanged="Filter_Changed"/>
             <TextBlock Text="Filter grup:" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource SubtleTextBrush}"/>
@@ -47,6 +47,9 @@
             </DataGrid>
         </Border>
 
-        <TextBlock x:Name="CountText" Grid.Row="3" Margin="2,10,0,0" Style="{StaticResource Subtle}"/>
+        <DockPanel Grid.Row="3" Margin="2,10,0,0">
+            <TextBlock x:Name="TestStatus" DockPanel.Dock="Right" Foreground="{DynamicResource AccentBrush}" MaxWidth="420" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="CountText" Style="{StaticResource Subtle}"/>
+        </DockPanel>
     </Grid>
 </UserControl>

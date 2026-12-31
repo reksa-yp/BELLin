@@ -1,0 +1,69 @@
+name: Uji BELLin
+
+# Uji otomatis di Windows: panduan interaktif, Coba Suara, popup update, dan pemasangan update.
+# Berjalan untuk cabang uji/** saja dan tidak menerbitkan rilis.
+
+on:
+  push:
+    branches: ["uji/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build uji
+        shell: pwsh
+        run: dotnet build src/OfficeBellSystem -c Release -p:Uji=true -o uji/app
+
+      - name: Jalankan uji di aplikasi
+        shell: pwsh
+        run: |
+          $env:BELLIN_UJI = "$PWD\uji\hasil"
+          New-Item -ItemType Directory -Force $env:BELLIN_UJI | Out-Null
+          $p = Start-Process uji\app\BELLin.exe -PassThru
+          if (-not $p.WaitForExit(420000)) { $p.Kill(); "GAGAL: waktu habis" | Add-Content uji\hasil\hasil.txt }
+          Get-Content uji\hasil\hasil.txt
+          Get-Content "$env:LOCALAPPDATA\BELLin\Logs\crash.log" -ErrorAction SilentlyContinue
+          if (-not (Select-String -Path uji\hasil\hasil.txt -Pattern 'SEMUA LULUS' -Quiet)) { exit 1 }
+
+      - name: Update dari aplikasi terpasang tanpa wizard
+        shell: pwsh
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\BELLin\BELLin.exe"
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $exe); $i++) { Start-Sleep 2 }
+          Start-Sleep 10
+          if (-not (Test-Path $exe)) { Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle; throw 'installer tidak memasang aplikasi' }
+          "Terpasang: " + (Get-Item $exe).VersionInfo.ProductVersion
+
+      - name: Build installer versi baru
+        shell: cmd
+        run: |
+          choco install innosetup -y --no-progress >nul
+          build.bat 1.0.99
+
+      - name: Installer baru saat BELLin berjalan, lalu terbuka lagi
+        shell: pwsh
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\BELLin\BELLin.exe"
+          $setup = (Get-ChildItem dist\BELLin-Setup-*.exe).FullName
+          $p = Start-Process $setup -ArgumentList '/SILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1' -PassThru
+          if (-not $p.WaitForExit(180000)) { throw 'installer menggantung' }
+          Start-Sleep 5
+          $v = (Get-Item $exe).VersionInfo.ProductVersion
+          $run = Get-Process BELLin -ErrorAction SilentlyContinue
+          "Versi $v, proses: $($run.Id)"
+          if ($v -notlike '1.0.99*' -or -not $run) { throw 'update tidak terpasang atau aplikasi tidak terbuka lagi' }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hasil-uji
+          path: uji/hasil

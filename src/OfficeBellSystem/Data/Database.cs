@@ -167,6 +167,19 @@ CREATE INDEX IF NOT EXISTS IX_Logs_Key ON Logs(OccurrenceKey);";
         SetSetting("DefaultBellMigrated", "1");
     }
 
+    public static readonly (string Time, string Name)[] SampleSchedules =
+    {
+        ("07:55", "Persiapan kerja"),
+        ("08:00", "Mulai kerja"),
+        ("10:00", "Istirahat pagi"),
+        ("10:15", "Masuk kerja kembali"),
+        ("12:00", "Istirahat siang"),
+        ("13:00", "Mulai kerja kembali"),
+        ("15:00", "Istirahat sore"),
+        ("15:15", "Masuk kerja kembali"),
+        ("17:00", "Selesai kerja"),
+    };
+
     /// <summary>Mengisi data contoh pada pemakaian pertama (jadwal kerja Senin–Jumat + 1 grup).</summary>
     public void SeedIfFirstRun()
     {
@@ -176,19 +189,7 @@ CREATE INDEX IF NOT EXISTS IX_Logs_Key ON Logs(OccurrenceKey);";
         var sounds = GetSounds();
         int Sid(string file) => sounds.First(s => s.FilePath.EndsWith(file, StringComparison.OrdinalIgnoreCase)).Id;
 
-        var samples = new (string Time, string Name, string File)[]
-        {
-            ("07:55", "Persiapan kerja", DefaultSoundFile),
-            ("08:00", "Mulai kerja", DefaultSoundFile),
-            ("10:00", "Istirahat pagi", DefaultSoundFile),
-            ("10:15", "Masuk kerja kembali", DefaultSoundFile),
-            ("12:00", "Istirahat siang", DefaultSoundFile),
-            ("13:00", "Mulai kerja kembali", DefaultSoundFile),
-            ("15:00", "Istirahat sore", DefaultSoundFile),
-            ("15:15", "Masuk kerja kembali", DefaultSoundFile),
-            ("17:00", "Selesai kerja", DefaultSoundFile),
-        };
-        foreach (var s in samples)
+        foreach (var s in SampleSchedules)
         {
             SaveSchedule(new Schedule
             {
@@ -200,7 +201,7 @@ CREATE INDEX IF NOT EXISTS IX_Logs_Key ON Logs(OccurrenceKey);";
                 Volume = 100,
                 RepeatCount = 1,
                 GapSeconds = 2,
-                SoundIds = new List<int> { Sid(s.File) }
+                SoundIds = new List<int> { Sid(DefaultSoundFile) }
             });
         }
 

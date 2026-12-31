@@ -21,7 +21,7 @@ public partial class UpdateWindow : Window
 
         VersionText.Text = Loc.T("Versi ") + AppInfo.VersionText + "  →  " + info.Version.ToString(3) +
                            (info.Size > 0 ? "   ·   " + (info.Size / 1048576.0).ToString("0.0") + " MB" : "");
-        NotesText.Text = string.IsNullOrWhiteSpace(info.Notes) ? Loc.T("Perbaikan dan peningkatan.") : info.Notes;
+        NotesText.Text = string.IsNullOrWhiteSpace(info.Notes) ? Loc.T("Perbaikan dan peningkatan.") : PlainNotes(info.Notes);
 
         if (!CanInstall)
         {
@@ -32,7 +32,7 @@ public partial class UpdateWindow : Window
         }
         else
         {
-            StatusText.Text = Loc.T("Aplikasi akan ditutup sebentar untuk memasang update. Jadwal dan pengaturan Anda tetap aman.");
+            StatusText.Text = Loc.T("BELLin ditutup sebentar, lalu terbuka lagi sendiri. Jadwal dan pengaturan Anda tetap aman.");
         }
     }
 
@@ -66,9 +66,13 @@ public partial class UpdateWindow : Window
             var file = await UpdateService.DownloadAsync(_info, progress, _cts.Token);
 
             StatusText.Text = Loc.T("Selesai. Menjalankan installer…");
-            Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+            // Pasang langsung tanpa wizard; installer membuka BELLin lagi setelah selesai.
+            var app = (App)Application.Current;
+            app.ReleaseInstanceLock();
+            try { Process.Start(new ProcessStartInfo(file, "/SILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1") { UseShellExecute = true }); }
+            catch { app.RestoreInstanceLock(); throw; }
             AppServices.Engine.NotifySystemEvent("Memasang update ke versi " + _info.Version.ToString(3) + ".");
-            ((App)Application.Current).ExitForUpdate();
+            app.ExitForUpdate();
         }
         catch (OperationCanceledException)
         {
@@ -94,6 +98,19 @@ public partial class UpdateWindow : Window
         }
     }
 
+    /// <summary>Catatan rilis GitHub (Markdown) menjadi teks biasa.</summary>
+    private static string PlainNotes(string notes)
+    {
+        var lines = notes.Replace("\r", "").Split('\n');
+        for (int i = 0; i < lines.Length; i++)
+        {
+            var t = lines[i].TrimStart();
+            if (t.StartsWith("#")) lines[i] = t.TrimStart('#').Trim();
+            else if (t.StartsWith("- ") || t.StartsWith("* ")) lines[i] = "•  " + t.Substring(2);
+        }
+        return string.Join("\n", lines).Replace("**", "").Replace("`", "").Trim();
+    }
+
     private void SetButtons(bool enabled)
     {
         DownloadButton.IsEnabled = enabled;
@@ -105,7 +122,7 @@ public partial class UpdateWindow : Window
 
     private void Skip_Click(object sender, RoutedEventArgs e)
     {
-        try { AppServices.Db.SetSetting("SkippedVersion", _info.Version.ToString(3)); } catch { }
+        try { AppServices.RealDb.SetSetting("SkippedVersion", _info.Version.ToString(3)); } catch { }
         Close();
     }
 

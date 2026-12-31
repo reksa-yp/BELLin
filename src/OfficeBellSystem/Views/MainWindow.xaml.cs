@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         _pages["NavHolidays"] = new HolidaysPage();
         _pages["NavLog"] = new LogPage();
         _pages["NavSettings"] = new SettingsPage();
+        _pages["NavGuide"] = new GuidePage();
 
         Navigate("NavDashboard");
 
@@ -76,6 +77,15 @@ public partial class MainWindow : Window
         Loc.Apply(page);
         if (page is IPage p) p.OnShown();
     }
+
+    /// <summary>Berpindah halaman dari kode (panduan interaktif). Halaman yang sama dimuat ulang.</summary>
+    internal void GoTo(string key)
+    {
+        if (_currentKey == key) { RefreshCurrentPage(); return; }
+        if (FindName(key) is RadioButton rb) rb.IsChecked = true;
+    }
+
+    internal T Page<T>() where T : UserControl => (T)System.Linq.Enumerable.First(_pages.Values, p => p is T);
 
     private void OnLanguageChanged()
     {

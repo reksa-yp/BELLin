@@ -27,7 +27,7 @@
                 </StackPanel>
             </Border>
 
-            <Border Grid.Column="2" Style="{StaticResource Card}">
+            <Border x:Name="NextCard" Grid.Column="2" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="BEL BERIKUTNYA" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubtleTextBrush}"/>
                     <TextBlock x:Name="NextName" Text="—" FontSize="21" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
@@ -47,7 +47,7 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Orientation="Horizontal">
+                <StackPanel x:Name="ControlButtons" Orientation="Horizontal">
                     <Button x:Name="PlayButton" Style="{StaticResource AccentButton}" Click="Play_Click" Margin="0,0,8,0" Width="118" Height="42">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -96,7 +96,7 @@
         </Border>
 
         <!-- ============ Jadwal hari ini ============ -->
-        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+        <Border x:Name="PlanCard" Grid.Row="2" Style="{StaticResource Card}" Padding="0">
             <DockPanel>
                 <Grid DockPanel.Dock="Top" Margin="20,16,20,10">
                     <TextBlock Text="Jadwal Bel Hari Ini" Style="{StaticResource H2}"/>

@@ -10,7 +10,7 @@
         <TextBox x:Name="InputBox" KeyDown="InputBox_KeyDown"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
             <Button Content="Batal" Width="90" Margin="0,0,8,0" IsCancel="True"/>
-            <Button Content="OK" Width="90" Style="{StaticResource AccentButton}" IsDefault="True" Click="Ok_Click"/>
+            <Button x:Name="OkButton" Content="OK" Width="90" Style="{StaticResource AccentButton}" IsDefault="True" Click="Ok_Click"/>
         </StackPanel>
     </StackPanel>
 </Window>

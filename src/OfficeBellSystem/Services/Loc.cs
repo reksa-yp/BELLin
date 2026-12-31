@@ -243,8 +243,8 @@ public static class Loc
         A("Mengunduh…", "Downloading…");
         A("Mengunduh… ", "Downloading… ");
         A("Selesai. Menjalankan installer…", "Done. Starting the installer…");
-        A("Aplikasi akan ditutup sebentar untuk memasang update. Jadwal dan pengaturan Anda tetap aman.",
-          "The app will close briefly to install the update. Your schedules and settings stay safe.");
+        A("BELLin ditutup sebentar, lalu terbuka lagi sendiri. Jadwal dan pengaturan Anda tetap aman.",
+            "BELLin closes briefly and reopens by itself. Your schedules and settings stay safe.");
         A("Mode portable: unduh BELLin-Portable.zip dari halaman rilis, lalu timpa folder aplikasi.",
           "Portable mode: download BELLin-Portable.zip from the release page, then overwrite the app folder.");
         A("File installer tidak ditemukan pada rilis ini. Buka halaman unduhan.", "No installer file was found in this release. Open the download page.");
@@ -255,7 +255,6 @@ public static class Loc
         A("Tidak dapat memeriksa update (", "Could not check for updates (");
         A("Gagal mengunduh atau menjalankan update:", "Failed to download or run the update:");
         A("Anda bisa mengunduhnya manual dari halaman rilis.", "You can download it manually from the release page.");
-        A("siap diunduh. Klik di sini untuk melihat.", "is ready to download. Click here to view.");
         A("Memasang update ke versi ", "Installing update to version ");
         A("File installer tidak ditemukan pada rilis ini.", "No installer file was found in this release.");
         A("File unduhan rusak (checksum tidak cocok). Coba unduh lagi.", "The downloaded file is corrupt (checksum mismatch). Try downloading again.");
@@ -438,6 +437,34 @@ public static class Loc
         A("File audio", "Audio files");
         A("Semua file", "All files");
         A("Bel Sekolah (Default)", "School Bell (Default)");
+
+        // ---- Panduan interaktif
+        A("Panduan", "Guide");
+        A("Panduan BELLin", "BELLin Guide");
+        A("Pelajari BELLin sambil langsung mencobanya.", "Learn BELLin by trying it out.");
+        A("Mulai Tur", "Start Tour");
+        A("Tur aplikasi", "App tour");
+        A("Mengenal semua menu, kira-kira satu menit.", "See every menu in about a minute.");
+        A("Langkah memulai", "Getting started");
+        A("Latihan langsung", "Hands-on practice");
+        A("Dipandu langkah demi langkah di halaman aslinya. Latihan memakai data contoh, dan bel asli tetap berbunyi sesuai jadwal.", "Guided step by step on the real pages. Practice uses sample data, and your real bells keep ringing on schedule.");
+        A("Kerjakan", "Do it");
+        A("Lewati", "Skip");
+        A("Coba", "Try");
+        A("Ulangi", "Repeat");
+        A("Selesai", "Finish");
+        A("Lanjut", "Next");
+        A("Kembali", "Back");
+        A("Isikan contoh", "Fill in example");
+        A("Lewati langkah ini", "Skip this step");
+        A("Keluar dari panduan", "Leave the guide");
+        A("Klik bagian yang menyala.", "Click the highlighted part.");
+        A("data contoh", "sample data");
+        A("Kenalan dulu dengan BELLin", "Get to know BELLin");
+        A("Tur singkat ini menunjukkan semua menu dalam kira-kira satu menit. Setelah itu Anda bisa berlatih dengan data contoh.", "This short tour shows every menu in about a minute. After that you can practice with sample data.");
+        A("Buka Panduan", "Open Guide");
+        A("Memutar semua suara jadwal ini secara berurutan", "Plays all sounds of this schedule in order");
+        A("Memutar semua suara di daftar secara berurutan", "Plays all sounds on the list in order");
 
         // Hari (singkat) dan format
         A("Min", "Sun"); A("Sen", "Mon"); A("Sel", "Tue"); A("Rab", "Wed"); A("Kam", "Thu"); A("Jum", "Fri"); A("Sab", "Sat");

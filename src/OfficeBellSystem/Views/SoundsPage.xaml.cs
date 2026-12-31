@@ -158,7 +158,7 @@ public partial class SoundsPage : UserControl, IPage
         if (s == null) { Info("Pilih suara yang ingin diputar."); return; }
         AppServices.Player.PreviewFailed -= OnPreviewFailed;
         AppServices.Player.PreviewFailed += OnPreviewFailed;
-        AppServices.Player.Preview(s.DisplayPath, 100, 0);
+        AppServices.Player.Preview(new BellSound(s.Name, s.DisplayPath), 100);
     }
 
     private void Stop_Click(object sender, RoutedEventArgs e) => AppServices.Player.StopPreview();

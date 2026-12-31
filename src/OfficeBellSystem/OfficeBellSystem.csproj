@@ -19,6 +19,11 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
+  <!-- Pengujian otomatis di GitHub Actions: dotnet build -p:Uji=true. Tidak ikut ke rilis. -->
+  <PropertyGroup Condition="'$(Uji)' == 'true'">
+    <DefineConstants>$(DefineConstants);UJI</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />

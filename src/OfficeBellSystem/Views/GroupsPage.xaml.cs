@@ -96,7 +96,7 @@ public partial class GroupsPage : UserControl, IPage
             g.Enabled = cb.IsChecked == true;
             AppServices.Db.SetGroupEnabled(g.Id, g.Enabled);
             AppServices.Engine.Reload();
-            AppServices.Engine.NotifySystemEvent("Grup '" + g.Name + "' " + (g.Enabled ? "diaktifkan" : "dinonaktifkan"));
+            AppServices.LogUserAction("Grup '" + g.Name + "' " + (g.Enabled ? "diaktifkan" : "dinonaktifkan"));
         }
     }
 

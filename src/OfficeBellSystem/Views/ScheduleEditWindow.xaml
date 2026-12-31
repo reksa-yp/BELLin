@@ -9,11 +9,13 @@
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}"
                 BorderThickness="0,1,0,0" Padding="22,14">
             <DockPanel>
-                <Button DockPanel.Dock="Left" Content="▶ Coba Suara" Click="Test_Click" Margin="0,0,8,0"/>
+                <Button x:Name="TestButton" DockPanel.Dock="Left" Content="▶ Coba Suara" ToolTip="Memutar semua suara di daftar secara berurutan" Click="Test_Click" Margin="0,0,8,0"/>
                 <Button DockPanel.Dock="Left" Content="■" Width="40" Click="StopTest_Click"/>
+                <TextBlock x:Name="TestStatus" DockPanel.Dock="Left" Margin="12,0,0,0" MaxWidth="190" VerticalAlignment="Center"
+                           Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="Batal" Width="96" Margin="0,0,8,0" IsCancel="True"/>
-                    <Button Content="Simpan" Width="96" Style="{StaticResource AccentButton}" IsDefault="True" Click="Save_Click"/>
+                    <Button x:Name="SaveButton" Content="Simpan" Width="96" Style="{StaticResource AccentButton}" IsDefault="True" Click="Save_Click"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -81,7 +83,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <ComboBox x:Name="LibBox" DisplayMemberPath="Name"/>
-                    <Button Grid.Column="2" Content="＋ Tambah" Click="AddSound_Click"/>
+                    <Button Grid.Column="2" x:Name="AddSoundButton" Content="＋ Tambah" Click="AddSound_Click"/>
                 </Grid>
                 <Grid Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>

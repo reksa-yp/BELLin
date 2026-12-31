@@ -26,7 +26,19 @@ public partial class SchedulesPage : UserControl, IPage
     public SchedulesPage()
     {
         InitializeComponent();
+        AppServices.Player.PreviewStep += (no, total, name) => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_testing) TestStatus.Text = "♪ " + (total > 1 ? no + "/" + total + "  " : "") + name;
+        }));
+        AppServices.Player.PlaybackChanged += () => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (AppServices.Player.IsPreviewing) return;
+            _testing = false;
+            TestStatus.Text = "";
+        }));
     }
+
+    private bool _testing;
 
     public void OnShown() => Reload();
 
@@ -159,7 +171,7 @@ public partial class SchedulesPage : UserControl, IPage
         if (r != MessageBoxResult.Yes) return;
 
         AppServices.Db.DeleteSchedules(picked.Select(x => x.Id));
-        AppServices.Engine.NotifySystemEvent(picked.Count + " jadwal dihapus oleh pengguna.");
+        AppServices.LogUserAction(picked.Count + " jadwal dihapus oleh pengguna.");
         AfterChange();
     }
 
@@ -179,12 +191,14 @@ public partial class SchedulesPage : UserControl, IPage
         var s = Selected;
         if (s == null) { Info("Pilih jadwal yang ingin dicoba suaranya."); return; }
         var sounds = AppServices.Db.GetSounds().ToDictionary(x => x.Id);
-        var first = s.SoundIds.Select(id => sounds.TryGetValue(id, out var snd) ? snd : null).FirstOrDefault(x => x != null);
-        if (first == null) { Info("Jadwal ini belum memiliki suara."); return; }
+        // Semua suara jadwal diputar berurutan, sama seperti saat bel berbunyi.
+        var list = s.SoundIds.Where(sounds.ContainsKey).Select(id => new BellSound(sounds[id].Name, sounds[id].DisplayPath)).ToList();
+        if (list.Count == 0) { Info("Jadwal ini belum memiliki suara."); return; }
 
         AppServices.Player.PreviewFailed -= OnPreviewFailed;
         AppServices.Player.PreviewFailed += OnPreviewFailed;
-        AppServices.Player.Preview(first.DisplayPath, s.Volume, 0);
+        _testing = true;
+        AppServices.Player.PreviewSequence(list, s.Volume, s.DurationSeconds, s.GapSeconds);
     }
 
     private void StopTest_Click(object sender, RoutedEventArgs e) => AppServices.Player.StopPreview();
