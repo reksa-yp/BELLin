@@ -25,6 +25,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Loc.Apply(this);
+        // Layar kecil: ukuran awal tidak melebihi area kerja supaya menu di kiri tidak terpotong.
+        Width = Math.Max(MinWidth, Math.Min(Width, SystemParameters.WorkArea.Width));
+        Height = Math.Max(MinHeight, Math.Min(Height, SystemParameters.WorkArea.Height));
 
         _pages["NavDashboard"] = new DashboardPage();
         _pages["NavSchedules"] = new SchedulesPage();

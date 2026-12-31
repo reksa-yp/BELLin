@@ -80,8 +80,8 @@ public static class Guides
     }
 
     private static readonly Type EditW = typeof(ScheduleEditWindow), InputW = typeof(InputDialog);
-    private static string Closing => L("Selesai. Tadi hanya data contoh, jadwal asli Anda tidak berubah.",
-                                       "Done. That was sample data only; your real schedules are unchanged.");
+    private static string Closing => L("Selesai. Tadi hanya data contoh, data asli Anda tidak berubah.",
+                                       "Done. That was sample data only; your real data is unchanged.");
 
     private static void PickSound(string file)
     {
