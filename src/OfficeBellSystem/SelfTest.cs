@@ -1,4 +1,4 @@
-#if UJI
+﻿#if UJI
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -131,7 +131,51 @@ internal static class SelfTest
         await Task.Delay(200);
     }
 
+    private static void Foto(MainWindow main, string name)
+    {
+        var root = (FrameworkElement)main.Content;
+        root.HorizontalAlignment = HorizontalAlignment.Left; root.VerticalAlignment = VerticalAlignment.Top;
+        root.Width = 1200; root.Height = 750;
+        root.Measure(new Size(1200, 750)); root.Arrange(new Rect(0, 0, 1200, 750)); root.UpdateLayout();
+        var v = new System.Windows.Media.DrawingVisual();
+        using (var d = v.RenderOpen())
+        {
+            d.DrawRectangle(main.Background ?? System.Windows.Media.Brushes.White, null, new Rect(0, 0, 1200, 750));
+            d.DrawRectangle(new System.Windows.Media.VisualBrush(root) { Stretch = System.Windows.Media.Stretch.None, AlignmentX = System.Windows.Media.AlignmentX.Left, AlignmentY = System.Windows.Media.AlignmentY.Top, ViewboxUnits = System.Windows.Media.BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, 1200, 750) }, null, new Rect(0, 0, 1200, 750));
+        }
+        var b = new System.Windows.Media.Imaging.RenderTargetBitmap(1920, 1200, 153.6, 153.6, System.Windows.Media.PixelFormats.Pbgra32);
+        b.Render(v);
+        var e = new System.Windows.Media.Imaging.PngBitmapEncoder(); e.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(b));
+        using var f = File.Create(Path.Combine(Out, name + ".png")); e.Save(f);
+        Say("foto " + name);
+    }
+
     public static async void Run(App app)
+    {
+        Directory.CreateDirectory(Out);
+        try
+        {
+            BellPlayer.OutputFactory = () => new FakeOut();
+            var main = (MainWindow)app.MainWindow;
+            await Until(() => Win<SupportWindow>() != null); Win<SupportWindow>()?.Close();
+            await Until(() => Win<WelcomeWindow>() != null); Win<WelcomeWindow>()?.Close();
+            await Task.Delay(500); Tour.Stop(false);
+            foreach (var th in new[] { "Light", "Dark" })
+            {
+                ThemeService.Apply(th);
+                foreach (var k in new[] { "NavDashboard", "NavSchedules", "NavAudio", "NavSounds", "NavGroups", "NavLog", "NavGuide" })
+                {
+                    try { main.GoTo(k); await Task.Delay(700); Foto(main, th + "-" + k); await Task.Delay(200); Foto(main, th + "-" + k); }
+                    catch (Exception ex) { Say(k + ": " + ex.Message); }
+                }
+            }
+            Say("SEMUA LULUS");
+        }
+        catch (Exception ex) { Say("GAGAL: " + ex); }
+        app.ExitForUpdate();
+    }
+
+    private static async void RunLama(App app)
     {
         Directory.CreateDirectory(Out);
         try

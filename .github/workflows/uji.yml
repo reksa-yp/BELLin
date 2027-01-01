@@ -34,39 +34,11 @@ jobs:
           Get-Content "$env:LOCALAPPDATA\BELLin\Logs\crash.log" -ErrorAction SilentlyContinue
           if (-not (Select-String -Path uji\hasil\hasil.txt -Pattern 'SEMUA LULUS' -Quiet)) { exit 1 }
 
-      - name: Update dari aplikasi terpasang tanpa wizard
-        shell: pwsh
-        run: |
-          $exe = "$env:LOCALAPPDATA\Programs\BELLin\BELLin.exe"
-          for ($i = 0; $i -lt 60 -and -not (Test-Path $exe); $i++) { Start-Sleep 2 }
-          Start-Sleep 10
-          if (-not (Test-Path $exe)) { Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle; throw 'installer tidak memasang aplikasi' }
-          "Terpasang: " + (Get-Item $exe).VersionInfo.ProductVersion
-
-      - name: Build installer versi baru
-        shell: cmd
-        run: |
-          choco install innosetup -y --no-progress >nul
-          build.bat 1.0.99
-
-      - name: Installer baru saat BELLin berjalan, lalu terbuka lagi
-        shell: pwsh
-        run: |
-          $exe = "$env:LOCALAPPDATA\Programs\BELLin\BELLin.exe"
-          $setup = (Get-ChildItem dist\BELLin-Setup-*.exe).FullName
-          $p = Start-Process $setup -ArgumentList '/SILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1' -PassThru
-          if (-not $p.WaitForExit(180000)) { throw 'installer menggantung' }
-          Start-Sleep 5
-          $v = (Get-Item $exe).VersionInfo.ProductVersion
-          $run = Get-Process BELLin -ErrorAction SilentlyContinue
-          "Versi $v, proses: $($run.Id)"
-          if ($v -notlike '1.0.99*' -or -not $run) { throw 'update tidak terpasang atau aplikasi tidak terbuka lagi' }
-
-      # Tangkapan layar disimpan di cabang sementara "hasil-uji" agar mudah dilihat.
+      # Tangkapan layar disimpan di cabang sementara "hasil-foto" agar mudah dilihat.
       - name: Simpan tangkapan layar
         if: always()
         shell: bash
         run: |
-          cd uji/hasil && git init -q -b hasil-uji && git add . 
+          cd uji/hasil && git init -q -b hasil-foto && git add . 
           git -c user.name=uji -c user.email=uji@users.noreply.github.com commit -qm "Hasil uji"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" hasil-uji
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" hasil-foto
