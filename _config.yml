@@ -1,0 +1,2 @@
+# Hanya halaman situs (index.html dan folder situs) yang tayang, bukan kode aplikasinya.
+exclude: [src, installer, docs, dist, build.bat, OfficeBellSystem.sln, README.md]

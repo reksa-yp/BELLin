@@ -11,6 +11,11 @@ on:
     branches: [main, master]
     paths-ignore:
       - "docs/blog/**"
+      - "situs/**"
+      - "index.html"
+      - "_config.yml"
+      - "CNAME"
+      - "README.md"
     tags: ["v*"]
 
 permissions:
