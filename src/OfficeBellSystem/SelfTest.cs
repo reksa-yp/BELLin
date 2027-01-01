@@ -135,15 +135,15 @@ internal static class SelfTest
     {
         var root = (FrameworkElement)main.Content;
         root.HorizontalAlignment = HorizontalAlignment.Left; root.VerticalAlignment = VerticalAlignment.Top;
-        root.Width = 1200; root.Height = 750;
-        root.Measure(new Size(1200, 750)); root.Arrange(new Rect(0, 0, 1200, 750)); root.UpdateLayout();
+        root.Width = 1000; root.Height = 625;
+        root.Measure(new Size(1000, 625)); root.Arrange(new Rect(0, 0, 1000, 625)); root.UpdateLayout();
         var v = new System.Windows.Media.DrawingVisual();
         using (var d = v.RenderOpen())
         {
-            d.DrawRectangle(main.Background ?? System.Windows.Media.Brushes.White, null, new Rect(0, 0, 1200, 750));
-            d.DrawRectangle(new System.Windows.Media.VisualBrush(root) { Stretch = System.Windows.Media.Stretch.None, AlignmentX = System.Windows.Media.AlignmentX.Left, AlignmentY = System.Windows.Media.AlignmentY.Top, ViewboxUnits = System.Windows.Media.BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, 1200, 750) }, null, new Rect(0, 0, 1200, 750));
+            d.DrawRectangle(main.Background ?? System.Windows.Media.Brushes.White, null, new Rect(0, 0, 1000, 625));
+            d.DrawRectangle(new System.Windows.Media.VisualBrush(root) { Stretch = System.Windows.Media.Stretch.None, AlignmentX = System.Windows.Media.AlignmentX.Left, AlignmentY = System.Windows.Media.AlignmentY.Top, ViewboxUnits = System.Windows.Media.BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, 1000, 625) }, null, new Rect(0, 0, 1000, 625));
         }
-        var b = new System.Windows.Media.Imaging.RenderTargetBitmap(1920, 1200, 153.6, 153.6, System.Windows.Media.PixelFormats.Pbgra32);
+        var b = new System.Windows.Media.Imaging.RenderTargetBitmap(1920, 1200, 184.32, 184.32, System.Windows.Media.PixelFormats.Pbgra32);
         b.Render(v);
         var e = new System.Windows.Media.Imaging.PngBitmapEncoder(); e.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(b));
         using var f = File.Create(Path.Combine(Out, name + ".png")); e.Save(f);
