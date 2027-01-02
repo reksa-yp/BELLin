@@ -79,7 +79,8 @@ public partial class App : Application
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
         SystemEvents.TimeChanged += OnTimeChanged;
 
-        DonationService.Confirmed += () => Loc.Msg("Terima kasih atas dukungannya! Pesan ini tidak akan muncul lagi.", "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+        DonationService.Confirmed += () => Dispatcher.BeginInvoke(new Action(() => // setelah popup dukungan tertutup
+            Loc.Msg("Terima kasih atas dukungannya! Pesan ini tidak akan muncul lagi.", "BELLin", MessageBoxButton.OK, MessageBoxImage.Information)));
 
         _tray = new TrayService(ShowMainWindow, ExitApplication);
         AppServices.Engine.StateChanged += _ => UpdateTrayTooltip();
