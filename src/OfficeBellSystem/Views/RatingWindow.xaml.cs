@@ -30,7 +30,7 @@ public partial class RatingWindow : Window
                 Width = 48, Height = 48, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Cursor = Cursors.Hand,
                 Content = new Path { Data = Star, Width = 34, Height = 34, Stretch = Stretch.Uniform }
             };
-            AutomationProperties.SetName(b, Loc.F("{0} dari 5 bintang", n));
+            AutomationProperties.SetName(b, string.Format(Loc.T("{0} dari 5 bintang"), n));
             b.Click += (_, _) => { _stars = value; Paint(); };
             Stars.Children.Add(b);
         }
