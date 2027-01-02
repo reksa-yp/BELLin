@@ -1,0 +1,132 @@
+OK    popup dukungan tampil
+OK    kode PC: BELL-G29S-H8NA
+OK    salin kode: Kode disalin. Tempel di kolom pesan Saweria.
+OK    server menjawab belum donasi: Donasi dengan kode ini belum masuk. Coba lagi sebentar lagi.
+OK    tawaran tur tampil
+OK    tur dimulai dari tawaran
+OK    klik di bagian gelap tidak berpengaruh
+OK    tur langkah 1: sasaran ditemukan
+OK    tur langkah 2: sasaran ditemukan
+OK    tur langkah 3: sasaran ditemukan
+OK    tur langkah 4: sasaran ditemukan
+OK    tur langkah 5: sasaran ditemukan
+OK    tur langkah 6: sasaran ditemukan
+OK    tur langkah 7: sasaran ditemukan
+OK    tur langkah 8: sasaran ditemukan
+OK    tur langkah 9: sasaran ditemukan
+OK    tur langkah 10: sasaran ditemukan
+OK    tur langkah 11: sasaran ditemukan
+OK    tur langkah 12: sasaran ditemukan
+OK    tur selesai
+OK    popup update tampil setelah tur
+OK    buat memakai data contoh
+OK    latihan-buat langkah 1: sasaran ditemukan
+OK    latihan-buat langkah 2: sasaran ditemukan
+OK    latihan-buat langkah 3: sasaran ditemukan
+OK    latihan-buat langkah 4: sasaran ditemukan
+OK    latihan-buat langkah 5: sasaran ditemukan
+OK    latihan-buat langkah 6: sasaran ditemukan
+OK    latihan-buat langkah 7: sasaran ditemukan
+OK    latihan-buat langkah 8: sasaran ditemukan
+OK    latihan-buat langkah 9: sasaran ditemukan
+  audio: 1709952 byte
+OK    latihan-buat langkah 10: sasaran ditemukan
+OK    latihan-buat selesai
+OK    buat tercatat selesai
+OK    ubah memakai data contoh
+OK    latihan-ubah langkah 1: sasaran ditemukan
+OK    latihan-ubah langkah 2: sasaran ditemukan
+OK    latihan-ubah langkah 3: sasaran ditemukan
+OK    latihan-ubah langkah 4: sasaran ditemukan
+OK    latihan-ubah langkah 5: sasaran ditemukan
+OK    latihan-ubah selesai
+OK    ubah tercatat selesai
+OK    matikan memakai data contoh
+OK    latihan-matikan langkah 1: sasaran ditemukan
+OK    latihan-matikan langkah 2: sasaran ditemukan
+OK    latihan-matikan langkah 3: sasaran ditemukan
+OK    latihan-matikan selesai
+OK    matikan tercatat selesai
+OK    khusus memakai data contoh
+OK    latihan-khusus langkah 1: sasaran ditemukan
+OK    latihan-khusus langkah 2: sasaran ditemukan
+OK    latihan-khusus langkah 3: sasaran ditemukan
+OK    latihan-khusus langkah 4: sasaran ditemukan
+OK    latihan-khusus langkah 5: sasaran ditemukan
+OK    latihan-khusus langkah 6: sasaran ditemukan
+OK    latihan-khusus langkah 7: sasaran ditemukan
+OK    latihan-khusus langkah 8: sasaran ditemukan
+OK    latihan-khusus langkah 9: sasaran ditemukan
+OK    latihan-khusus selesai
+OK    khusus tercatat selesai
+OK    suara memakai data contoh
+OK    latihan-suara langkah 1: sasaran ditemukan
+OK    latihan-suara langkah 2: sasaran ditemukan
+OK    latihan-suara langkah 3: sasaran ditemukan
+  audio: 740880 byte
+OK    latihan-suara langkah 4: sasaran ditemukan
+OK    latihan-suara langkah 5: sasaran ditemukan
+OK    latihan-suara langkah 6: sasaran ditemukan
+OK    latihan-suara langkah 7: sasaran ditemukan
+OK    latihan-suara selesai
+OK    suara tercatat selesai
+OK    shift memakai data contoh
+OK    latihan-shift langkah 1: sasaran ditemukan
+OK    latihan-shift langkah 2: sasaran ditemukan
+OK    latihan-shift langkah 3: sasaran ditemukan
+OK    latihan-shift langkah 4: sasaran ditemukan
+OK    latihan-shift langkah 5: sasaran ditemukan
+OK    latihan-shift langkah 6: sasaran ditemukan
+OK    latihan-shift selesai
+OK    shift tercatat selesai
+OK    libur memakai data contoh
+OK    latihan-libur langkah 1: sasaran ditemukan
+OK    latihan-libur langkah 2: sasaran ditemukan
+OK    latihan-libur langkah 3: sasaran ditemukan
+OK    latihan-libur langkah 4: sasaran ditemukan
+OK    latihan-libur langkah 5: sasaran ditemukan
+OK    latihan-libur selesai
+OK    libur tercatat selesai
+OK    data asli tidak berubah setelah semua latihan
+OK    dialog ditutup: kembali ke langkah pembuka
+OK    keluar di tengah latihan: dialog tertutup, data asli utuh
+OK    mulai-speaker langkah 1: sasaran ditemukan
+OK    mulai-speaker langkah 2: sasaran ditemukan
+OK    mulai-speaker langkah 3: sasaran ditemukan
+OK    mulai-speaker selesai
+  audio: 1709952 byte
+OK    mulai-jadwal langkah 1: sasaran ditemukan
+OK    mulai-jadwal langkah 2: sasaran ditemukan
+OK    mulai-jadwal langkah 3: sasaran ditemukan
+OK    mulai-jadwal selesai
+OK    mulai-libur langkah 1: sasaran ditemukan
+OK    mulai-libur selesai
+OK    mulai-autostart langkah 1: sasaran ditemukan
+OK    mulai-autostart langkah 2: sasaran ditemukan
+OK    mulai-autostart selesai
+OK    langkah memulai tidak mengubah jadwal
+  audio: 1709952 byte
+  audio: 1058400 byte
+  audio: 705600 byte
+OK    Coba Suara di daftar jadwal: 1/3 Bel Sekolah (Default) | 2/3 Bel Sekolah Klasik | 3/3 Chime Lembut
+  audio: 1709952 byte
+  audio: 1058400 byte
+  audio: 705600 byte
+OK    Coba Suara di Ubah Jadwal: 1/3 Bel Sekolah (Default) | 2/3 Bel Sekolah Klasik | 3/3 Chime Lembut
+  audio: 1709952 byte
+OK    tombol berhenti menghentikan seluruh urutan
+OK    popup hilang setelah donasi masuk
+OK    status donasi tersimpan
+OK    popup menampilkan terima kasih
+OK    rating belum muncul sebelum 3 hari
+OK    rating muncul setelah 3 hari
+OK    rating wajib bintang
+OK    nanti saja: ditunda 3 hari
+OK    nama atau anonim wajib
+OK    rating terkirim
+OK    isi rating: {"perangkat":"BELL-G29S-H8NA","bintang":4,"nama":"","anonim":true,"ulasan":"Uji"}
+OK    tidak muncul lagi setelah menilai
+OK    pasang ulang: dikenali sudah menilai
+OK    rilis lebih baru terdeteksi: 1.0.15
+OK    popup update tampil saat di System Tray
+SEMUA LULUS
