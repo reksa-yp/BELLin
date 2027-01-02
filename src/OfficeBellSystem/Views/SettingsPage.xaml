@@ -97,7 +97,7 @@
                             </Border>
                             <StackPanel Margin="16,0,0,0" VerticalAlignment="Center" MaxWidth="300">
                                 <TextBlock Text="Aplikasi ini gratis" FontWeight="SemiBold" FontSize="15"/>
-                                <TextBlock Text="Support developer lewat Saweria: pindai QR atau buka tautan." TextWrapping="Wrap"
+                                <TextBlock Text="Support developer lewat Saweria. Buka tautan ini untuk melihat kode dan caranya." TextWrapping="Wrap"
                                            Style="{StaticResource Subtle}" Margin="0,4,0,8"/>
                                 <TextBlock>
                                     <Hyperlink Click="Saweria_Click" Foreground="{DynamicResource AccentBrush}">saweria.co/reksayp</Hyperlink>

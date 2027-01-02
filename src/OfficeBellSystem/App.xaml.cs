@@ -79,6 +79,8 @@ public partial class App : Application
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
         SystemEvents.TimeChanged += OnTimeChanged;
 
+        DonationService.Confirmed += () => Loc.Msg("Terima kasih atas dukungannya! Pesan ini tidak akan muncul lagi.", "BELLin", MessageBoxButton.OK, MessageBoxImage.Information);
+
         _tray = new TrayService(ShowMainWindow, ExitApplication);
         AppServices.Engine.StateChanged += _ => UpdateTrayTooltip();
         AppServices.Engine.PlanChanged += UpdateTrayTooltip;
@@ -93,12 +95,17 @@ public partial class App : Application
         else
         {
             main.Show();
-            // Popup "Aplikasi ini gratis" hanya saat dibuka manual, bukan saat autostart ke tray.
-            Dispatcher.BeginInvoke(new Action(() =>
+            // Popup "Aplikasi ini gratis" hanya saat dibuka manual, bukan saat autostart ke tray, dan tidak lagi setelah donasi terkonfirmasi.
+            Dispatcher.BeginInvoke(new Action(async () =>
             {
                 try
                 {
-                    if (!e.Args.Contains("--setelah-update")) new SupportWindow { Owner = main }.ShowDialog();
+                    if (!e.Args.Contains("--setelah-update") && await DonationService.CheckAsync() != true && main.IsVisible && !IsExiting)
+                    {
+                        // Pengguna mungkin sudah membuka dialog lain selama pengecekan.
+                        while (System.Windows.Interop.ComponentDispatcher.IsThreadModal) await Task.Delay(700);
+                        if (main.IsVisible && !IsExiting) new SupportWindow { Owner = main }.ShowDialog();
+                    }
                     OfferGuide();
                 }
                 catch (Exception ex) { AppPaths.WriteCrashLog("Support: " + ex); }

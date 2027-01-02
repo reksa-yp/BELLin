@@ -141,7 +141,14 @@ internal static class SelfTest
 
             // 1. Popup dukungan, lalu tawaran tur
             Check(await Until(() => Win<SupportWindow>() != null), "popup dukungan tampil");
-            Win<SupportWindow>()?.Close();
+            var sup = Win<SupportWindow>()!;
+            await Task.Delay(500); Shot("dukungan");
+            Check(System.Text.RegularExpressions.Regex.IsMatch(sup.CodeText.Text, "^BELL-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$"), "kode PC: " + sup.CodeText.Text);
+            Press(sup.CopyButton);
+            Check(await Until(() => sup.StatusText.Text.StartsWith("Kode")), "salin kode: " + sup.StatusText.Text);
+            Press(sup.DoneButton);
+            Check(await Until(() => sup.StatusText.Text.Contains("belum masuk"), 12000), "server menjawab belum donasi: " + sup.StatusText.Text);
+            sup.Close();
             Check(await Until(() => Win<WelcomeWindow>() != null), "tawaran tur tampil");
             await Task.Delay(500); Shot("sambutan");
             var before = Dump();
@@ -229,6 +236,16 @@ internal static class SelfTest
             Loc.SetLanguage("id"); AppServices.Db.SetSetting("Language", "id");
             ThemeService.Apply("Light"); main.GoTo("NavGuide"); await Task.Delay(400); Shot("terang-panduan");
             Guides.StartTour(); await Task.Delay(600); Shot("terang-tur"); Tour.Stop(false);
+
+            // 6b. Donasi terkonfirmasi: popup tertutup sendiri, ucapan terima kasih tampil sekali, dan statusnya tersimpan
+            var don = new SupportWindow { Owner = main }; don.Show(); await Task.Delay(300);
+            _ = app.Dispatcher.BeginInvoke(new Action(DonationService.MarkDonated));
+            Check(await Until(() => !don.IsVisible), "popup hilang setelah donasi masuk");
+            await Task.Delay(500); Shot("donasi-masuk");
+            System.Windows.Forms.SendKeys.SendWait("{ENTER}"); await Task.Delay(500);
+            Check(DonationService.IsDonated && await DonationService.CheckAsync() == true, "status donasi tersimpan");
+            don = new SupportWindow { Owner = main }; don.Show(); await Task.Delay(300); Shot("sudah-donasi");
+            Check(!don.DonateButton.IsVisible && don.ThanksText.IsVisible, "popup menampilkan terima kasih"); don.Close();
 
             // 7. Popup update saat tersembunyi di System Tray, lalu unduh dan pasang sungguhan
             main.Hide(); await Task.Delay(300);

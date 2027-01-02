@@ -71,7 +71,8 @@ Hari libur mengalahkan semua jadwal, termasuk jadwal khusus. Jika pabrik tetap b
 - Nada default bel adalah **Bel Sekolah (Default)** (`school_bell.mp3`): dipakai jadwal contoh dan otomatis terpilih saat membuat jadwal baru.
 
 ### Popup Support Developer, Tentang, dan Update
-- Saat BELLin dibuka manual, muncul popup **"Aplikasi ini gratis"** berisi QR Saweria (saweria.co/reksayp). Popup tidak muncul saat BELLin start otomatis ke tray.
+- Saat BELLin dibuka manual, muncul popup **"Aplikasi ini gratis"** berisi QR Saweria (saweria.co/reksayp) dan kode PC, misalnya `BELL-7KQ4-M2XP`. Popup tidak muncul saat BELLin start otomatis ke tray.
+- Tulis kode itu di kolom pesan Saweria. Setelah donasi masuk, popup hilang sendiri dan tidak muncul lagi di PC itu, termasuk setelah pasang ulang. BELLin hanya mengirim kode PC ke server ASKER untuk mengeceknya.
 - Bagian bawah jendela menampilkan watermark **Powered by ASKER**.
 - **Pengaturan → Tentang**: versi, copyright ASKER, QR/link Saweria, kontak admin@hdt-bersama.web.id.
 - **Update**: BELLin memeriksa rilis terbaru di GitHub 10 detik setelah dijalankan dan tiap 6 jam (diulang tiap 10 menit jika internet belum tersambung). Jika ada versi baru, muncul popup dengan tombol **Unduh & Pasang**, juga saat jendela tersembunyi di System Tray. Setelah terpasang, BELLin terbuka lagi sendiri. **Nanti** mengingatkan lagi besok, **Lewati versi ini** tidak menampilkan versi itu lagi. Bisa juga manual lewat **Periksa Update**, dan dimatikan lewat "Periksa update otomatis". Mode portable diarahkan ke halaman unduhan.

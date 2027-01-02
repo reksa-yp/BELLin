@@ -63,7 +63,8 @@ public partial class SettingsPage : UserControl, IPage
 
     private void Email_Click(object sender, RoutedEventArgs e) => AppInfo.OpenUrl("mailto:" + AppInfo.Email);
 
-    private void Saweria_Click(object sender, RoutedEventArgs e) => AppInfo.OpenUrl(AppInfo.SaweriaUrl);
+    private void Saweria_Click(object sender, RoutedEventArgs e) =>
+        new SupportWindow { Owner = Window.GetWindow(this) }.ShowDialog();
 
     private void AutoUpdate_Click(object sender, RoutedEventArgs e) =>
         AppServices.Db.SetSettingBool("AutoCheckUpdate", AutoUpdateBox.IsChecked == true);

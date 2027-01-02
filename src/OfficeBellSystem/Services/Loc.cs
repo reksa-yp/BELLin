@@ -233,9 +233,27 @@ public static class Loc
 
         // ---- Popup dukungan, tentang, update
         A("Aplikasi ini gratis", "This app is free");
-        A("BELLin bisa dipakai tanpa biaya. Jika aplikasi ini membantu operasional kantor atau pabrik Anda, dukung pengembangannya lewat Saweria dengan memindai QR di bawah.",
-          "BELLin can be used at no cost. If this app helps your office or factory operations, support its development through Saweria by scanning the QR code below.");
-        A("Support developer lewat Saweria: pindai QR atau buka tautan.", "Support the developer via Saweria: scan the QR code or open the link.");
+        A("BELLin bisa dipakai tanpa biaya. Kalau membantu kantor atau pabrik Anda, dukung pengembangannya lewat Saweria. Nominalnya bebas dan tidak ada fitur yang dikunci.", "BELLin costs nothing to use. If it helps your office or factory, support its development through Saweria. Give any amount; no features are locked.");
+        A("Support developer lewat Saweria. Buka tautan ini untuk melihat kode dan caranya.", "Support the developer via Saweria. Open this link to see your code and the steps.");
+        A("1. Salin kode ini (wajib)", "1. Copy this code (required)");
+        A("2. Buka Saweria, isi nominalnya", "2. Open Saweria and enter an amount");
+        A("3. Masukkan kode ke kolom pesan", "3. Paste the code into the message box");
+        A("4. Selesaikan pembayaran", "4. Complete the payment");
+        A("Popup ini hilang sendiri setelah donasi masuk.", "This popup goes away once your donation arrives.");
+        A("Salin kode", "Copy code");
+        A("Nanti saja", "Not now");
+        A("Saya sudah donasi", "I have donated");
+        A("Salin kode dan buka Saweria", "Copy code and open Saweria");
+        A("Dukungan Anda sudah terkonfirmasi di PC ini. Terima kasih!", "Your support is confirmed on this PC. Thank you!");
+        A("Menunggu donasi Anda…", "Waiting for your donation…");
+        A("Kode disalin. Tempel di kolom pesan Saweria.", "Code copied. Paste it into the Saweria message box.");
+        A("Kode belum bisa disalin. Ketik kodenya di kolom pesan Saweria.", "The code could not be copied. Type it into the Saweria message box.");
+        A("Kode sudah disalin. Menunggu donasi Anda…", "Code copied. Waiting for your donation…");
+        A("Ketik kode di atas di kolom pesan Saweria. Menunggu donasi Anda…", "Type the code above into the Saweria message box. Waiting for your donation…");
+        A("Memeriksa donasi…", "Checking your donation…");
+        A("Tidak bisa memeriksa donasi. Cek koneksi internet.", "Could not check your donation. Check your internet connection.");
+        A("Donasi dengan kode ini belum masuk. Coba lagi sebentar lagi.", "No donation with this code yet. Try again shortly.");
+        A("Terima kasih atas dukungannya! Pesan ini tidak akan muncul lagi.", "Thank you for your support! This message will not appear again.");
         A("Copyright © ASKER. Semua hak dilindungi.", "Copyright © ASKER. All rights reserved.");
         A("Update BELLin tersedia", "BELLin update available");
         A("Update Tersedia", "Update Available");
