@@ -272,10 +272,10 @@ internal static class SelfTest
                 var tampil = app.OfferRatingAsync();
                 Check(await Until(() => Win<RatingWindow>() != null), "rating muncul setelah 3 hari");
                 var rw = Win<RatingWindow>()!; await Task.Delay(300); Shot("rating");
-                Press(rw.SendButton); Check(rw.StatusText.Text.Contains("bintang"), "rating wajib bintang");
+                Press(rw.SendButton); Check(await Until(() => rw.StatusText.Text.Contains("bintang")), "rating wajib bintang");
                 Press(rw.LaterButton); Check(await tampil && !await RatingService.IsDueAsync(), "nanti saja: ditunda 3 hari");
                 RatingService.SetNext(DateTime.UtcNow.AddMinutes(-1)); tampil = app.OfferRatingAsync(); await Until(() => Win<RatingWindow>() != null);
-                rw = Win<RatingWindow>()!; Press((Button)rw.Stars.Children[3]); Press(rw.SendButton); Check(rw.StatusText.Text.Contains("anonim"), "nama atau anonim wajib");
+                rw = Win<RatingWindow>()!; Press((Button)rw.Stars.Children[3]); Press(rw.SendButton); Check(await Until(() => rw.StatusText.Text.Contains("anonim")), "nama atau anonim wajib");
                 rw.AnonBox.IsChecked = true; rw.ReviewBox.Text = "Uji"; Press(rw.SendButton);
                 Check(await Until(() => rw.StatusText.Text.StartsWith("Terima kasih")), "rating terkirim"); Shot("rating-terkirim"); Press(rw.LaterButton); await tampil;
                 Check(body.Contains("\"bintang\":4") && body.Contains("\"anonim\":true") && body.Contains(DonationService.Code), "isi rating: " + body);
