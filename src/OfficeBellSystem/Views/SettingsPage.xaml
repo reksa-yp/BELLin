@@ -108,6 +108,7 @@
 
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                         <Button x:Name="CheckUpdateButton" Content="Periksa Update" Padding="14,6" Click="CheckUpdate_Click"/>
+                        <Button x:Name="RateButton" Content="Beri rating" Padding="14,6" Margin="10,0,0,0" Click="Rate_Click"/>
                         <TextBlock x:Name="UpdateStatus" Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                     </StackPanel>
                     <CheckBox x:Name="AutoUpdateBox" Content="Periksa update otomatis" Margin="0,10,0,0" Click="AutoUpdate_Click"/>

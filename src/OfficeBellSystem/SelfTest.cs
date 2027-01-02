@@ -247,6 +247,43 @@ internal static class SelfTest
             don = new SupportWindow { Owner = main }; don.Show(); await Task.Delay(300); Shot("sudah-donasi");
             Check(!don.DonateButton.IsVisible && don.ThanksText.IsVisible, "popup menampilkan terima kasih"); don.Close();
 
+            // 6c. Rating: 3 hari, diingatkan lagi 3 hari kemudian, berhenti setelah menilai. Memakai server tiruan, bukan server sungguhan.
+            var body = ""; bool sudah = false;
+            using (var srv = new System.Net.HttpListener())
+            {
+                srv.Prefixes.Add("http://localhost:18765/"); srv.Start(); RatingService.Server = "http://localhost:18765";
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        while (true)
+                        {
+                            var c = await srv.GetContextAsync();
+                            if (c.Request.HttpMethod == "POST") { using var r = new StreamReader(c.Request.InputStream); body = r.ReadToEnd(); }
+                            var ok = System.Text.Encoding.UTF8.GetBytes(c.Request.HttpMethod == "POST" || sudah ? "{\"ok\":true}" : "{\"ok\":false}");
+                            c.Response.OutputStream.Write(ok, 0, ok.Length); c.Response.Close();
+                        }
+                    }
+                    catch { }
+                });
+                main.Show(); AppServices.RealDb.SetSettingBool("GuideOffered", true); AppServices.RealDb.SetSetting("RateNext", "");
+                Check(!await RatingService.IsDueAsync() && !await app.OfferRatingAsync(), "rating belum muncul sebelum 3 hari");
+                RatingService.SetNext(DateTime.UtcNow.AddMinutes(-1));
+                var tampil = app.OfferRatingAsync();
+                Check(await Until(() => Win<RatingWindow>() != null), "rating muncul setelah 3 hari");
+                var rw = Win<RatingWindow>()!; await Task.Delay(300); Shot("rating");
+                Press(rw.SendButton); Check(rw.StatusText.Text.Contains("bintang"), "rating wajib bintang");
+                Press(rw.LaterButton); Check(await tampil && !await RatingService.IsDueAsync(), "nanti saja: ditunda 3 hari");
+                RatingService.SetNext(DateTime.UtcNow.AddMinutes(-1)); tampil = app.OfferRatingAsync(); await Until(() => Win<RatingWindow>() != null);
+                rw = Win<RatingWindow>()!; Press((Button)rw.Stars.Children[3]); Press(rw.SendButton); Check(rw.StatusText.Text.Contains("anonim"), "nama atau anonim wajib");
+                rw.AnonBox.IsChecked = true; rw.ReviewBox.Text = "Uji"; Press(rw.SendButton);
+                Check(await Until(() => rw.StatusText.Text.StartsWith("Terima kasih")), "rating terkirim"); Shot("rating-terkirim"); Press(rw.LaterButton); await tampil;
+                Check(body.Contains("\"bintang\":4") && body.Contains("\"anonim\":true") && body.Contains(DonationService.Code), "isi rating: " + body);
+                RatingService.SetNext(DateTime.UtcNow.AddMinutes(-1)); Check(RatingService.IsRated && !await app.OfferRatingAsync(), "tidak muncul lagi setelah menilai");
+                AppServices.RealDb.SetSettingBool("Rated", false); sudah = true; Check(!await RatingService.IsDueAsync() && RatingService.IsRated, "pasang ulang: dikenali sudah menilai");
+                srv.Stop();
+            }
+
             // 7. Popup update saat tersembunyi di System Tray, lalu unduh dan pasang sungguhan
             main.Hide(); await Task.Delay(300);
             var info = await UpdateService.CheckAsync();

@@ -234,6 +234,23 @@ public static class Loc
         // ---- Popup dukungan, tentang, update
         A("Aplikasi ini gratis", "This app is free");
         A("BELLin bisa dipakai tanpa biaya. Kalau membantu kantor atau pabrik Anda, dukung pengembangannya lewat Saweria. Nominalnya bebas dan tidak ada fitur yang dikunci.", "BELLin costs nothing to use. If it helps your office or factory, support its development through Saweria. Give any amount; no features are locked.");
+        A("Beri rating BELLin", "Rate BELLin");
+        A("Beri rating", "Rate BELLin");
+        A("Bagaimana BELLin menurut Anda? Rating dan ulasan langsung tampil di situs ASKER.", "How do you like BELLin? Ratings and reviews appear on the ASKER website right away.");
+        A("Nama", "Name");
+        A("Kirim sebagai anonim", "Post anonymously");
+        A("Ulasan (boleh kosong)", "Review (optional)");
+        A("Kirim", "Send");
+        A("{0} dari 5 bintang", "{0} out of 5 stars");
+        A("PC ini sudah memberi rating. Terima kasih!", "This PC has already rated BELLin. Thank you!");
+        A("Pilih jumlah bintang dulu.", "Choose the number of stars first.");
+        A("Isi nama, atau pilih kirim sebagai anonim.", "Enter a name, or choose to post anonymously.");
+        A("Mengirim…", "Sending…");
+        A("Terima kasih! Rating Anda sudah tampil di situs ASKER.", "Thank you! Your rating is now on the ASKER website.");
+        A("Ulasan tidak boleh memuat link.", "Reviews cannot contain links.");
+        A("Nama ini tidak bisa dipakai. Ganti nama, atau pilih anonim.", "This name cannot be used. Change it, or post anonymously.");
+        A("Terlalu banyak rating dari jaringan ini. Coba lagi satu jam lagi.", "Too many ratings from this network. Try again in an hour.");
+        A("Belum terkirim. Cek koneksi internet, lalu coba lagi.", "Not sent. Check your internet connection and try again.");
         A("Support developer lewat Saweria. Buka tautan ini untuk melihat kode dan caranya.", "Support the developer via Saweria. Open this link to see your code and the steps.");
         A("1. Salin kode ini (wajib)", "1. Copy this code (required)");
         A("2. Buka Saweria, isi nominalnya", "2. Open Saweria and enter an amount");

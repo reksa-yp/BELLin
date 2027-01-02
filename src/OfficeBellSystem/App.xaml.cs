@@ -101,7 +101,9 @@ public partial class App : Application
             {
                 try
                 {
-                    if (!e.Args.Contains("--setelah-update") && await DonationService.CheckAsync() != true && main.IsVisible && !IsExiting)
+                    // Rating dan donasi tidak pernah muncul bersamaan: kalau sudah waktunya rating, donasi menunggu dibuka berikutnya.
+                    if (!e.Args.Contains("--setelah-update") && await OfferRatingAsync()) { }
+                    else if (!e.Args.Contains("--setelah-update") && await DonationService.CheckAsync() != true && main.IsVisible && !IsExiting)
                     {
                         // Pengguna mungkin sudah membuka dialog lain selama pengecekan.
                         while (System.Windows.Interop.ComponentDispatcher.IsThreadModal) await Task.Delay(700);
@@ -118,6 +120,24 @@ public partial class App : Application
 #if UJI
         SelfTest.Run(this);
 #endif
+    }
+
+    private bool _offeringRating;
+
+    /// <summary>Mengajak memberi rating bila sudah waktunya. Hasil true berarti popup sempat tampil.</summary>
+    internal async Task<bool> OfferRatingAsync()
+    {
+        if (_offeringRating || !AppServices.RealDb.GetSettingBool("GuideOffered", false)) return false;
+        _offeringRating = true;
+        try
+        {
+            if (!await RatingService.IsDueAsync()) return false;
+            while (System.Windows.Interop.ComponentDispatcher.IsThreadModal || Tour.Active) await Task.Delay(700);
+            if (MainWindow == null || !MainWindow.IsVisible || IsExiting || RatingService.IsRated) return false;
+            new RatingWindow { Owner = MainWindow }.ShowDialog();
+            return true;
+        }
+        finally { _offeringRating = false; }
     }
 
     /// <summary>Sekali saja: menawarkan tur aplikasi saat jendela utama terlihat.</summary>
@@ -315,7 +335,11 @@ public partial class App : Application
         if (_pendingUpdate != null && !_updateDialogOpen)
             Dispatcher.BeginInvoke(new Action(ShowPendingUpdate));
         else if (!_updateDialogOpen && !Tour.Active && !System.Windows.Interop.ComponentDispatcher.IsThreadModal)
-            Dispatcher.BeginInvoke(new Action(OfferGuide), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Dispatcher.BeginInvoke(new Action(async () =>
+            {
+                OfferGuide();
+                try { await OfferRatingAsync(); } catch (Exception ex) { AppPaths.WriteCrashLog("Rating: " + ex); }
+            }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 
     public void HideMainWindowToTray()

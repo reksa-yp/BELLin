@@ -1,5 +1,5 @@
 Yang baru:
-- Popup dukungan hilang sendiri setelah donasi Anda masuk. Tulis kode PC di kolom pesan Saweria.
-- Kode tetap sama setelah pasang ulang, dan tidak ada fitur yang dikunci.
+- Beri rating dan ulasan langsung dari BELLin, dengan nama atau anonim. Ada juga di Pengaturan, bagian Tentang.
+- Ajakan rating muncul setelah 3 hari dan berhenti setelah Anda menilai.
 
 Unduhan: BELLin-Setup (installer Windows) atau BELLin-Portable.zip (tanpa instalasi).

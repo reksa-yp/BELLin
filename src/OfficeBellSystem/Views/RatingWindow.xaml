@@ -1,0 +1,36 @@
+<Window x:Class="OfficeBellSystem.Views.RatingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Beri rating BELLin" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14">
+    <StackPanel Margin="28,24,28,22">
+        <TextBlock Text="Beri rating BELLin" FontSize="24" FontWeight="SemiBold"/>
+        <TextBlock x:Name="IntroText" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SubtleTextBrush}"
+                   Text="Bagaimana BELLin menurut Anda? Rating dan ulasan langsung tampil di situs ASKER."/>
+        <StackPanel x:Name="FormPanel">
+            <StackPanel x:Name="Stars" Orientation="Horizontal" Margin="-4,12,0,10"/>
+            <TextBlock Text="Nama" FontWeight="SemiBold"/>
+            <TextBox x:Name="NameBox" MaxLength="40" Margin="0,4,0,8"/>
+            <CheckBox x:Name="AnonBox" Content="Kirim sebagai anonim" Click="Anon_Click"/>
+            <TextBlock Text="Ulasan (boleh kosong)" FontWeight="SemiBold" Margin="0,14,0,0"/>
+            <TextBox x:Name="ReviewBox" MaxLength="600" Margin="0,4,0,0" Height="84" AcceptsReturn="True" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto">
+                <TextBox.Template>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+                        </Border>
+                    </ControlTemplate>
+                </TextBox.Template>
+            </TextBox>
+        </StackPanel>
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" MinHeight="20" Margin="0,12,0,0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="LaterButton" Content="Nanti saja" Padding="16,8" IsCancel="True" Click="Close_Click"/>
+            <Button x:Name="SendButton" Content="Kirim" Style="{StaticResource AccentButton}" Padding="20,8" Margin="10,0,0,0" Click="Send_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -63,6 +63,9 @@ public partial class SettingsPage : UserControl, IPage
 
     private void Email_Click(object sender, RoutedEventArgs e) => AppInfo.OpenUrl("mailto:" + AppInfo.Email);
 
+    private void Rate_Click(object sender, RoutedEventArgs e) =>
+        new RatingWindow { Owner = Window.GetWindow(this) }.ShowDialog();
+
     private void Saweria_Click(object sender, RoutedEventArgs e) =>
         new SupportWindow { Owner = Window.GetWindow(this) }.ShowDialog();
 
