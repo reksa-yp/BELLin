@@ -49,11 +49,13 @@ jobs:
           choco install innosetup -y --no-progress >nul
           build.bat 1.0.99
 
-      - name: Installer baru saat BELLin berjalan, lalu terbuka lagi
+      - name: Installer versi baru menimpa versi lama, lalu BELLin terbuka lagi
         shell: pwsh
         run: |
           $exe = "$env:LOCALAPPDATA\Programs\BELLin\BELLin.exe"
           $setup = (Get-ChildItem dist\BELLin-Setup-*.exe).FullName
+          # Installer menolak berjalan selama BELLin terbuka. Di aplikasi, BELLin menutup diri dulu sebelum menjalankan installer.
+          Get-Process BELLin -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
           $p = Start-Process $setup -ArgumentList '/SILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1' -PassThru
           if (-not $p.WaitForExit(180000)) { throw 'installer menggantung' }
           Start-Sleep 5
